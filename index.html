@@ -1,984 +1,1941 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Xiaohang Tang</title>
-<meta name="description" content="Xiaohang Tang — Student Researcher at Google DeepMind and PhD candidate at UCL, building self-improving algorithms from games to post-training." />
+<meta name="description" content="Xiaohang Tang — Student Researcher at Google DeepMind and PhD candidate at UCL, building self-improving AI from games to post-training." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
 <style>
-:root{
-  --paper:    #ffffff;
-  --paper-2:  #f7f7f8;
-  --card:     #fcfcfd;
+/* ==================== EDITORIAL DESIGN TOKENS ==================== */
+:root {
+  --bg:            #f6f5f0;
+  --surface:       #fdfcfa;
+  --surface-muted: #efede6;
+  --surface-hover: #f8f6f1;
 
-  --games:    #9fd3e8;
-  --robot:    #8fd6a2;
-  --llm:      #cdb8ed;
-  --dllm:     #f0a3a3;
-  --gold:     #c3b04a;
-  --games-ink:#33708f;
-  --robot-ink:#2f8f5b;
-  --llm-ink:  #7a5cb8;
-  --dllm-ink: #c05555;
-  --gold-ink: #8f7d2e;
+  --ink:           #161615;
+  --ink-body:      #2f2e2b;
+  --ink-muted:     #6e6a61;
+  --ink-faint:     #9a958b;
 
-  --on-paper:       #1f1d27;
-  --on-paper-muted: #6f6c7a;
-  --rule: rgba(31,29,39,.11);
+  --accent:        #a84320;
+  --accent-soft:   rgba(168, 67, 32, 0.08);
+  --slate:         #476078;
+
+  --border:        rgba(22, 22, 21, 0.10);
+  --border-strong: rgba(22, 22, 21, 0.20);
+
+  --tab-track:     #eae8e0;
+  --tab-pill:      #ffffff;
+  --tab-pill-shadow: 0 1px 3px rgba(20, 19, 17, 0.08), 0 4px 12px -4px rgba(20, 19, 17, 0.06);
+
+  --shadow-card:   0 1px 2px rgba(20, 19, 17, 0.03), 0 10px 30px -16px rgba(20, 19, 17, 0.07);
+  --shadow-float:  0 18px 44px -12px rgba(20, 19, 17, 0.16), 0 2px 8px rgba(20, 19, 17, 0.05);
 
   --display: "Fraunces", Georgia, serif;
-  --body:    "Hanken Grotesk", system-ui, sans-serif;
-  --mono:    "JetBrains Mono", ui-monospace, monospace;
+  --body:    "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --maxw: 980px;
-  --gutter: clamp(20px, 5vw, 56px);
-}
-
-*{box-sizing:border-box;}
-html{scroll-behavior:smooth;font-size:15px;}
-[id]{scroll-margin-top:84px;}
-body{
-  margin:0;
-  font-family:var(--body);
-  background:
-    radial-gradient(1200px 480px at 12% -10%, color-mix(in srgb,var(--games) 18%, transparent), transparent 60%),
-    radial-gradient(900px 420px at 100% 8%, color-mix(in srgb,var(--dllm) 14%, transparent), transparent 55%),
-    var(--paper);
-  color:var(--on-paper);
-  font-size:15px;line-height:1.6;
-  -webkit-font-smoothing:antialiased;
-  text-rendering:optimizeLegibility;
-}
-a{color:inherit;}
-h1,h2,h3{margin:0;font-family:var(--display);font-weight:500;letter-spacing:-.015em;line-height:1.15;}
-
-.eyebrow{
-  font-family:var(--mono);
-  font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
-  color:var(--on-paper-muted);
-}
-.ilink{
-  color:var(--games-ink);text-decoration:none;font-weight:500;
-  border-bottom:1.5px solid color-mix(in srgb,var(--games) 45%,transparent);
-  transition:border-color .2s,color .2s;
-}
-.ilink:hover{color:var(--gold-ink);border-color:var(--gold);}
-
-/* ============================ NAV ============================ */
-.nav{
-  position:sticky;top:0;z-index:50;
-  background:color-mix(in srgb, var(--paper) 86%, transparent);
-  backdrop-filter:saturate(140%) blur(10px);
-  border-bottom:1px solid var(--rule);
-}
-.nav__inner{
-  max-width:var(--maxw);margin:0 auto;padding:14px var(--gutter);
-  display:flex;align-items:baseline;justify-content:space-between;gap:24px;
-}
-.nav__mark{font-family:var(--display);font-size:1.05rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap;text-decoration:none;}
-.nav__links{display:flex;flex-wrap:wrap;gap:18px;font-size:.88rem;}
-.nav__links a{text-decoration:none;color:var(--on-paper-muted);transition:color .2s;}
-.nav__links a:hover{color:var(--on-paper);}
-@media(max-width:560px){ .nav__links{display:none;} }
-
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 var(--gutter);}
-section{padding:clamp(40px,6vw,68px) 0;}
-.section-title{
-  display:flex;align-items:center;gap:12px;
-  font-size:clamp(1.45rem,3vw,1.85rem);
-  margin:0 0 22px;
-}
-.section-title .mark{
-  width:10px;height:10px;border-radius:50%;flex:none;
-  background:var(--c,var(--gold));
-  border:1.5px solid rgba(31,29,39,.55);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--gold)) 35%,transparent);
-}
-.section-rule{border:0;border-top:1px solid var(--rule);margin:0;}
-
-/* ============================ HERO ============================ */
-.hero{padding:clamp(36px,5vw,64px) 0 clamp(28px,4vw,40px);}
-
-.hero__name{
-  font-size:clamp(2.1rem,5vw,3rem);
-  font-weight:500;letter-spacing:-.02em;line-height:.95;
-  margin:0 0 .35em;
-}
-.hero__role{
-  font-size:clamp(.95rem,1.5vw,1.08rem);
-  color:var(--games-ink);font-weight:500;line-height:1.4;
-  margin:0 0 16px;
-}
-.contacts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px;}
-.cbtn{
-  display:inline-flex;align-items:center;gap:8px;
-  font-family:var(--mono);font-size:.74rem;text-decoration:none;
-  color:var(--on-paper);
-  border:1px solid var(--rule);border-radius:100px;
-  background:var(--card);
-  padding:8px 14px 8px 12px;
-  transition:border-color .2s, color .2s, transform .2s, box-shadow .2s;
-}
-.cbtn svg{width:15px;height:15px;flex:none;}
-.cbtn:hover{
-  color:var(--games-ink);border-color:color-mix(in srgb,var(--games) 55%,transparent);
-  transform:translateY(-2px);
-  box-shadow:0 10px 22px -14px color-mix(in srgb,var(--games) 60%,transparent);
+  --maxw: 68rem;
 }
 
-.overview p{
-  margin:0 0 12px;color:var(--on-paper-muted);
-}
-.overview p b{color:var(--on-paper);font-weight:600;}
-.overview p em{color:var(--on-paper);font-style:normal;font-weight:500;}
-.overview__focus{
-  margin:14px 0 12px;
-  padding:12px 0 12px 16px;
-  border-left:3px solid color-mix(in srgb,var(--gold) 70%, transparent);
-}
-.overview__focus p{margin:0 0 10px;}
-.overview__focus p:last-child{margin-bottom:0;}
+[data-theme="dark"] {
+  --bg:            #0f1012;
+  --surface:       #16171b;
+  --surface-muted: #1e2026;
+  --surface-hover: #1b1d22;
 
-/* ============================ EXPERIENCE ============================ */
-.experience{padding:8px 0 clamp(36px,5vw,56px);}
-.exp{display:flex;flex-direction:column;gap:12px;}
-.exp-card{
-  display:grid;grid-template-columns:88px 1fr;gap:18px;align-items:start;
-  border:1px solid var(--rule);border-radius:12px;
-  background:var(--card);padding:14px 18px;
-  transition:transform .25s, box-shadow .25s;
-}
-.exp-card:hover{
-  transform:translateY(-2px);
-  box-shadow:0 14px 28px -20px rgba(31,29,39,.35);
-}
-.exp-logo{height:56px;display:flex;align-items:center;justify-content:center;}
-.exp-logo img{height:44px;width:auto;max-width:100%;object-fit:contain;border-radius:8px;}
-.exp-card h3{font-size:1.05rem;margin:0 0 2px;}
-.exp-meta{font-size:.86rem;color:var(--on-paper-muted);margin:0 0 4px;}
-.exp-meta b{color:var(--on-paper);font-weight:500;}
-.exp-meta .when{white-space:nowrap;}
-.exp-card p:last-child{margin:0;color:var(--on-paper-muted);font-size:.9rem;}
-@media(max-width:520px){
-  .exp-card{grid-template-columns:64px 1fr;gap:12px;padding:12px 14px;}
-  .exp-logo{height:44px;}
-  .exp-logo img{height:34px;}
+  --ink:           #f2f0ea;
+  --ink-body:      #d4d1c8;
+  --ink-muted:     #949087;
+  --ink-faint:     #69665f;
+
+  --accent:        #e07a56;
+  --accent-soft:   rgba(224, 122, 86, 0.13);
+  --slate:         #89a6c2;
+
+  --border:        rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.20);
+
+  --tab-track:     #191b20;
+  --tab-pill:      #262932;
+  --tab-pill-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+
+  --shadow-card:   0 2px 12px rgba(0, 0, 0, 0.35);
+  --shadow-float:  0 20px 48px rgba(0, 0, 0, 0.65);
 }
 
-/* ============================ RESEARCH ============================ */
-.research{padding-top:12px;}
-.research__lead{
-  font-family:var(--display);font-weight:400;
-  font-size:clamp(1.35rem,2.8vw,1.75rem);line-height:1.25;
-  margin:8px 0 12px;
-}
-.research__blurb{
-  color:var(--on-paper-muted);margin:0 0 18px;
-}
-.tags{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px;}
-.tag{
-  font-family:var(--mono);font-size:.7rem;letter-spacing:.04em;
-  color:var(--ci,var(--on-paper));
-  border:1px solid color-mix(in srgb,var(--c) 70%,transparent);
-  background:color-mix(in srgb,var(--c) 22%,transparent);
-  padding:6px 11px;border-radius:100px;text-decoration:none;
-  transition:transform .2s, box-shadow .2s;
-}
-.tag:hover{transform:translateY(-2px);box-shadow:0 10px 18px -14px color-mix(in srgb,var(--c) 55%,transparent);}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; font-size: 15.5px; }
 
-.loopfig{margin:8px 0 28px;}
-.hub-svg{display:block;width:100%;max-width:900px;height:auto;margin:0 auto;}
-.hub-svg .title{font-family:var(--display);font-size:25px;fill:var(--on-paper);}
-.hub-svg .mech{font-family:var(--mono);font-size:13.5px;letter-spacing:.14em;text-transform:uppercase;}
-.hub-svg .ballt{font-family:var(--display);font-style:italic;font-size:30px;fill:var(--on-paper);}
-.hub-svg .balls{font-family:var(--mono);font-size:13px;letter-spacing:.08em;fill:var(--on-paper-muted);}
-.hub-svg .sub{font-family:var(--body);font-style:italic;font-size:16px;fill:var(--on-paper-muted);}
+body {
+  margin: 0;
+  font-family: var(--body);
+  color: var(--ink-body);
+  background-color: var(--bg);
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
 
-.nodeg{
-  transform-box:fill-box;transform-origin:center;
-  transition:transform .3s cubic-bezier(.2,.7,.2,1);
-  cursor:default;
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--display);
+  color: var(--ink);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+  line-height: 1.22;
 }
-.hub-svg a .nodeg{cursor:pointer;}
-.nodeg:hover{transform:scale(1.12);}
-.ballw:hover{transform:scale(1.05);}
-.branchg{transition:opacity .3s;}
-.branchg.dim{opacity:.22;}
-.branch{transition:stroke-width .3s;}
-.branchg.hot .branch{stroke-width:6;}
-.pulse{opacity:0;}
-.ripple{
-  transform-box:fill-box;transform-origin:center;
-  animation:ripple 3.4s ease-out infinite;
-}
-.core{
-  transform-box:fill-box;transform-origin:center;
-  animation:breathe 5.5s ease-in-out infinite;
-}
-@keyframes breathe{0%,100%{transform:scale(1);}50%{transform:scale(1.025);}}
-@keyframes ripple{
-  0%{transform:scale(1);opacity:.45;}
-  100%{transform:scale(1.15);opacity:0;}
-}
-.branch{
-  fill:none;stroke-width:4;stroke-linecap:round;
-  stroke-dasharray:560;stroke-dashoffset:0;
-  animation:draw 1.2s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes draw{from{stroke-dashoffset:560;}}
-.orbit{
-  transform-box:fill-box;transform-origin:center;
-  animation:spin 46s linear infinite;
-}
-@keyframes spin{to{transform:rotate(360deg);}}
 
-.hub-mobile{display:none;}
-@media(max-width:720px){
-  .hub-svg{display:none;}
-  .hub-mobile{display:block;margin-top:8px;}
-  .hub-mobile .ball{
-    width:152px;height:152px;border-radius:50%;
-    border:2px solid rgba(31,29,39,.7);background:#f9f4d8;
-    margin:0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
-    text-align:center;padding:12px;
+a { color: inherit; text-decoration: none; }
+button { font-family: inherit; }
+a:focus-visible, button:focus-visible {
+  outline: 1.5px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ==================== FLOATING CORNER CONTROLS ==================== */
+.corner-ctrl {
+  position: fixed;
+  top: 1.15rem;
+  z-index: 900;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(12px);
+  color: var(--ink-muted);
+  font-family: var(--body);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s;
+}
+.corner-ctrl:hover {
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+.theme-btn { left: 1.35rem; }
+.cmdk-btn  { right: 1.35rem; }
+.cmdk-btn kbd {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--ink-faint);
+  margin-left: 2px;
+}
+
+/* ==================== MAIN CONTAINER ==================== */
+#main {
+  max-width: var(--maxw);
+  width: calc(100% - 2.8rem);
+  margin: 0 auto;
+  padding: 2.5rem 0 4rem;
+}
+
+/* ==================== HERO BIO CARD (#intro) ==================== */
+#intro {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2.2rem 2.5rem;
+  box-shadow: var(--shadow-card);
+}
+
+.social-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.25rem;
+}
+.social-btn {
+  position: relative;
+  width: 46px;
+  height: 46px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+  transition: color 0.18s, background-color 0.18s, border-color 0.18s, transform 0.18s;
+}
+.social-btn:hover {
+  color: var(--accent);
+  background: var(--surface-muted);
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+}
+.social-btn svg { width: 24px; height: 24px; }
+.social-btn::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 7px);
+  left: 50%;
+  transform: translateX(-50%) translateY(3px);
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.16s, transform 0.16s;
+}
+.social-btn:hover::after {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Bio Typography */
+.intro-text {
+  min-width: 0;
+}
+.intro-text h1 {
+  font-size: clamp(2.05rem, 3.3vw, 2.5rem);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  margin-bottom: 0.35rem;
+}
+.intro-headline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.38rem 0.55rem;
+  margin: 0 0 1.05rem;
+  font-size: 0.94rem;
+  color: var(--ink-muted);
+}
+.intro-headline .sep {
+  color: var(--ink-faint);
+}
+.inline-org {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.inline-org img {
+  width: 17px;
+  height: 17px;
+  object-fit: contain;
+}
+
+.intro-text p {
+  margin: 0 0 0.78rem;
+  font-size: 0.955rem;
+  line-height: 1.66;
+  color: var(--ink-body);
+}
+.intro-text p:last-child { margin-bottom: 0; }
+.intro-text b { color: var(--ink); font-weight: 600; }
+
+.ilink {
+  color: var(--ink);
+  font-weight: 500;
+  border-bottom: 1px solid var(--border-strong);
+  transition: color 0.16s, border-color 0.16s;
+}
+.ilink:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+.cite-link {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--ink);
+  border-bottom: 1px dotted var(--ink-faint);
+  transition: color 0.16s, border-color 0.16s;
+}
+.cite-link:hover {
+  color: var(--accent);
+  border-bottom-style: solid;
+  border-bottom-color: var(--accent);
+}
+
+.si-term {
+  font-family: var(--display);
+  font-style: italic;
+  font-weight: 500;
+  color: var(--accent);
+}
+
+.intro-text .safety-note {
+  margin: 0.85rem 0 0;
+  padding-left: 0.85rem;
+  border-left: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  font-size: 0.88rem;
+  line-height: 1.58;
+  color: var(--ink-muted);
+}
+.safety-note-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink);
+  margin-right: 0.35rem;
+}
+
+/* ==================== SEGMENTED TAB BAR ==================== */
+#tabs {
+  position: relative;
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  background: var(--tab-track);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 4px;
+  margin: 1.5rem 0 1.25rem;
+}
+.tabs-slider {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 8px;
+  background: var(--tab-pill);
+  box-shadow: var(--tab-pill-shadow);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.3s cubic-bezier(0.25, 1, 0.35, 1), width 0.28s cubic-bezier(0.25, 1, 0.35, 1), height 0.2s;
+}
+.tab-btn {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--body);
+  font-size: 0.89rem;
+  font-weight: 600;
+  padding: 7px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: color 0.18s;
+}
+.tab-btn:hover { color: var(--ink); }
+.tab-btn.is-active { color: var(--ink); }
+
+.tab-panel { display: none; }
+.tab-panel.is-active {
+  display: block;
+  animation: fadeUp 0.22s ease-out;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== MINIMALIST FILTER BAR ==================== */
+.pub-filter-bar {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  align-items: center;
+  gap: 1.15rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.65rem;
+}
+.pub-filter-bar::-webkit-scrollbar { display: none; }
+.pub-sub-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0 0 0.65rem;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font-family: var(--body);
+  font-size: 0.85rem;
+  font-weight: 500;
+  white-space: nowrap;
+  flex-shrink: 0;
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: color 0.16s, border-color 0.16s;
+}
+.pub-sub-btn:hover { color: var(--ink); }
+.pub-sub-btn.is-checked {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--accent);
+}
+
+/* ==================== PUBLICATIONS LIST ==================== */
+.pub-group { margin-bottom: 2.25rem; }
+.pub-group:last-child { margin-bottom: 0; }
+.pub-group.is-hidden { display: none; }
+
+.pub-topic-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-strong);
+  margin-bottom: 0.25rem;
+}
+.pub-topic-title {
+  font-family: var(--display);
+  font-size: 1.18rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.pub-topic-mech {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--ink-faint);
+}
+
+.pub-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.paper-card {
+  display: flex;
+  gap: 1.55rem;
+  align-items: center;
+  padding: 1.35rem 0.6rem;
+  margin: 0 -0.6rem;
+  border-bottom: 1px solid var(--border);
+  border-radius: 10px;
+  transition: background-color 0.18s ease;
+}
+.pub-list .paper-card:last-child {
+  border-bottom: none;
+}
+.paper-card:hover {
+  background-color: color-mix(in srgb, var(--surface) 75%, transparent);
+}
+.paper-card.pulse-focus {
+  animation: rowHighlight 1.6s ease;
+}
+@keyframes rowHighlight {
+  0%, 100% { background-color: transparent; }
+  35%      { background-color: var(--accent-soft); }
+}
+
+.paper-teaser-wrap {
+  appearance: none;
+  padding: 0;
+  width: clamp(330px, 38.5%, 404px);
+  aspect-ratio: 16 / 10;
+  flex-shrink: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #f9f8f4;
+  position: relative;
+  cursor: zoom-in;
+  display: block;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.paper-card:hover .paper-teaser-wrap {
+  border-color: var(--border-strong);
+  box-shadow: 0 6px 20px -10px rgba(20, 19, 17, 0.16);
+}
+.paper-teaser-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.paper-card:hover .paper-teaser-wrap img {
+  transform: scale(1.02);
+}
+.paper-teaser-wrap::after {
+  content: "⤢";
+  position: absolute;
+  right: 7px;
+  bottom: 7px;
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  background: rgba(22, 22, 21, 0.74);
+  color: #ffffff;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.18s;
+  pointer-events: none;
+}
+.paper-teaser-wrap:hover::after { opacity: 1; }
+
+.paper-info {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+.paper-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.71rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 0.32rem;
+}
+.paper-venue {
+  font-weight: 700;
+  color: var(--accent);
+}
+.paper-kicker-sep { color: var(--ink-faint); }
+.paper-tag {
+  font-weight: 500;
+  color: var(--ink-muted);
+}
+
+.paper-title {
+  font-family: var(--display);
+  font-size: 1.09rem;
+  font-weight: 500;
+  line-height: 1.34;
+  margin: 0 0 0.34rem;
+}
+.paper-title a {
+  color: var(--ink);
+  transition: color 0.16s;
+}
+.paper-title a:hover { color: var(--accent); }
+
+.paper-authors {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin: 0 0 0.38rem;
+  line-height: 1.45;
+}
+.paper-authors b {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.paper-tldr {
+  font-size: 0.86rem;
+  color: var(--ink-body);
+  margin: 0 0 0.58rem;
+  line-height: 1.54;
+}
+
+.paper-links-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.05rem;
+  align-items: center;
+}
+.paper-action {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  color: var(--ink-muted);
+  border-bottom: 1px solid transparent;
+  transition: color 0.16s, border-color 0.16s;
+}
+.paper-action:hover {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+
+/* ==================== RESEARCH MAP PANEL ==================== */
+.arch-sheet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+.arch-top {
+  padding: 1.75rem 2rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+}
+.arch-eyebrow {
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.11em;
+  color: var(--accent);
+  margin-bottom: 0.3rem;
+}
+.arch-top h2 {
+  font-size: 1.45rem;
+  margin-bottom: 0.35rem;
+}
+.arch-sub {
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--ink-muted);
+  max-width: 64ch;
+}
+
+.arch-svg-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: 1.1rem 1.5rem 1.3rem;
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in srgb, var(--bg) 45%, var(--surface));
+}
+.arch-svg {
+  display: block;
+  width: 100%;
+  min-width: 640px;
+  height: auto;
+}
+.arch-svg .svg-node {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.arch-svg .svg-branch {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.8;
+  transition: stroke 0.22s, stroke-width 0.22s, opacity 0.22s;
+}
+.arch-svg.has-hover .svg-branch { opacity: 0.3; }
+.arch-svg.has-hover .svg-branch.is-hot {
+  opacity: 1;
+  stroke: var(--accent);
+  stroke-width: 2.8;
+}
+.arch-svg .svg-node rect {
+  transition: stroke 0.2s;
+}
+.arch-svg .svg-node:hover rect {
+  stroke: var(--accent);
+}
+
+.domain-matrix {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+}
+.dcell {
+  padding: 1.5rem 2rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.dcell:nth-child(2n) { border-right: none; }
+.dcell:nth-last-child(-n+2) { border-bottom: none; }
+
+.dcell-mech {
+  font-family: var(--mono);
+  font-size: 0.69rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--accent);
+  margin-bottom: 0.28rem;
+}
+.dcell h3 {
+  font-size: 1.12rem;
+  margin-bottom: 0.38rem;
+}
+.dcell-desc {
+  font-size: 0.88rem;
+  color: var(--ink-body);
+  margin: 0 0 0.85rem;
+}
+.dcell-meta {
+  font-size: 0.82rem;
+  color: var(--ink-muted);
+  margin: 0 0 0.75rem;
+  line-height: 1.55;
+}
+.dcell-meta strong {
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  margin-right: 0.35rem;
+}
+.dcell-papers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.9rem;
+}
+
+/* ==================== NEWS LEDGER PANEL ==================== */
+.ledger-sheet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.4rem 1.8rem;
+  box-shadow: var(--shadow-card);
+}
+.news-row {
+  display: grid;
+  grid-template-columns: 88px 72px 1fr;
+  align-items: baseline;
+  gap: 0.9rem;
+  padding: 0.92rem 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.92rem;
+}
+.news-row:last-child { border-bottom: none; }
+
+.news-date {
+  font-family: var(--mono);
+  font-size: 0.76rem;
+  color: var(--ink-muted);
+}
+.news-kind {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-faint);
+}
+.news-kind.is-paper { color: var(--accent); }
+.news-body {
+  color: var(--ink-body);
+  line-height: 1.55;
+}
+.news-body b { color: var(--ink); font-weight: 600; }
+.news-logo {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+
+/* ==================== EXPERIENCE PANEL ==================== */
+.exp-sheet {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 0.4rem 1.9rem;
+  box-shadow: var(--shadow-card);
+}
+.exp-row {
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  padding: 1.45rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.exp-row:last-child { border-bottom: none; }
+
+.exp-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  padding: 6px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+}
+.exp-logo img { width: 100%; height: 100%; object-fit: contain; }
+
+.exp-content { flex: 1 1 0%; }
+.exp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-bottom: 0.2rem;
+}
+.exp-role {
+  font-family: var(--display);
+  font-size: 1.08rem;
+  font-weight: 500;
+  color: var(--ink);
+}
+.exp-meta {
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+}
+.exp-org {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--ink-body);
+  margin-bottom: 0.35rem;
+}
+.exp-desc {
+  margin: 0;
+  font-size: 0.89rem;
+  color: var(--ink-muted);
+  line-height: 1.58;
+}
+
+/* ==================== LIGHTBOX MODAL ==================== */
+.lightbox-overlay, .cmdk-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: rgba(15, 15, 14, 0.68);
+  backdrop-filter: blur(6px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+}
+.lightbox-overlay.is-open, .cmdk-overlay.is-open { display: flex; }
+
+.lightbox-box {
+  max-width: 940px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  padding: 1.15rem 1.35rem;
+  box-shadow: var(--shadow-float);
+}
+.lightbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.85rem;
+  flex-wrap: wrap;
+}
+.lightbox-title {
+  font-family: var(--display);
+  font-size: 1rem;
+  color: var(--ink);
+}
+.lightbox-switch {
+  display: inline-flex;
+  background: var(--tab-track);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+.lb-mode-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lb-mode-btn.is-active {
+  background: var(--tab-pill);
+  color: var(--ink);
+  box-shadow: var(--tab-pill-shadow);
+}
+.lightbox-img-wrap {
+  background: #f9f8f4;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  padding: 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-height: 70vh;
+  overflow: auto;
+}
+.lightbox-img {
+  max-width: 100%;
+  max-height: 65vh;
+  height: auto;
+  display: block;
+}
+.lightbox-footer {
+  margin-top: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+.lightbox-sub {
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.lightbox-close {
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--ink);
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  padding: 4px 11px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.lightbox-close:hover { border-color: var(--border-strong); }
+
+/* ==================== COMMAND PALETTE (⌘K) ==================== */
+.cmdk-dialog {
+  max-width: 540px;
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-float);
+}
+.cmdk-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.cmdk-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--body);
+  font-size: 0.94rem;
+}
+.cmdk-list {
+  max-height: 330px;
+  overflow-y: auto;
+  padding: 0.4rem;
+}
+.cmdk-item {
+  width: 100%;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--ink-body);
+  padding: 0.58rem 0.75rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: 0.86rem;
+}
+.cmdk-item:hover, .cmdk-item.is-selected {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.cmdk-item-meta {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+/* ==================== FOOTER ==================== */
+.foot {
+  margin-top: 2.8rem;
+  padding-top: 1.15rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  color: var(--ink-faint);
+}
+.foot a:hover { color: var(--ink); }
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 820px) {
+  #intro {
+    padding: 1.65rem 1.45rem;
   }
-  .hub-mobile .ball .t{font-family:var(--display);font-style:italic;font-size:1.1rem;line-height:1.1;}
-  .hub-mobile .ball .s{font-family:var(--mono);font-size:.6rem;color:var(--on-paper-muted);letter-spacing:.06em;}
-  .hub-mobile .stem{width:2px;height:26px;background:var(--rule);margin:0 auto;}
-  .hub-mobile ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
-  .hub-mobile li{
-    border:1px solid var(--rule);border-left:3px solid var(--c);
-    border-radius:6px;padding:12px 14px;background:var(--card);
-  }
-  .hub-mobile li a{display:block;text-decoration:none;color:inherit;}
-  .hub-mobile li .t{font-family:var(--display);font-size:1.05rem;}
-  .hub-mobile li .m{font-family:var(--mono);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ci,var(--c));margin-top:2px;}
-  .hub-mobile li .s{font-size:.8rem;font-style:italic;color:var(--on-paper-muted);margin-top:4px;}
+  .domain-matrix { grid-template-columns: 1fr; }
+  .dcell { border-right: none; border-bottom: 1px solid var(--border); }
+  .dcell:last-child { border-bottom: none; }
 }
-
-.domains{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
-@media(max-width:700px){ .domains{grid-template-columns:1fr;} }
-.dcard{
-  background:var(--card);
-  border:1px solid var(--rule);border-top:3px solid var(--c);border-radius:10px;
-  padding:16px 16px 18px;display:flex;flex-direction:column;
-  transition:transform .3s cubic-bezier(.2,.7,.2,1), box-shadow .3s;
+@media (max-width: 700px) {
+  #main { width: calc(100% - 1.6rem); padding-top: 3.5rem; }
+  .theme-btn { top: 0.7rem; left: 0.8rem; }
+  .cmdk-btn  { top: 0.7rem; right: 0.8rem; }
+  .cmdk-btn .cmdk-label { display: none; }
+  .paper-card { flex-direction: column; align-items: stretch; gap: 0.9rem; padding: 1.15rem 0; margin: 0; }
+  .paper-teaser-wrap { width: 100%; }
+  #tabs { display: flex; width: 100%; justify-content: space-between; }
+  .tab-btn { font-size: 0.82rem; padding: 6px 10px; flex: 1; text-align: center; }
+  .pub-filter-bar { gap: 0.85rem; }
+  .news-row { grid-template-columns: 76px 1fr; gap: 0.35rem 0.75rem; }
+  .news-kind { display: none; }
 }
-.dcard:hover{
-  transform:translateY(-4px);
-  box-shadow:0 18px 40px -18px color-mix(in srgb,var(--c) 45%,transparent);
-}
-.dcard.flash{
-  box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 75%,transparent);
-  transition:box-shadow .4s;
-}
-.dcard__mech{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;color:var(--ci,var(--c));}
-.dcard h3{font-size:1.12rem;margin:7px 0 4px;}
-.dcard__blurb{color:var(--on-paper-muted);font-size:.86rem;margin-bottom:13px;}
-.dcard ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;}
-.dcard li{font-size:.84rem;line-height:1.4;}
-.dcard li .t{font-weight:500;display:inline;}
-.dcard li .meta{display:block;font-family:var(--mono);font-size:.68rem;color:var(--on-paper-muted);margin-top:4px;letter-spacing:.02em;}
-.dcard .venue{display:inline-block;color:var(--on-paper);font-weight:500;
-  background:color-mix(in srgb,var(--c) 38%,transparent);
-  border:1px solid color-mix(in srgb,var(--c) 85%,transparent);
-  padding:0 7px;border-radius:100px;margin-right:6px;}
-.plink{color:inherit;text-decoration:none;border-bottom:1.5px solid transparent;transition:border-color .2s,color .2s;}
-.plink:hover{color:var(--games-ink);border-color:color-mix(in srgb,var(--games) 45%,transparent);}
-
-/* ============================ NEWS ============================ */
-.news{--yw:64px;--yg:20px;position:relative;}
-.news::before{
-  content:"";position:absolute;top:22px;bottom:0;
-  left:calc(var(--yw) + var(--yg) + 13px);width:2px;border-radius:2px;
-  background:linear-gradient(to bottom,
-    color-mix(in srgb,var(--gold) 75%,transparent) 0,
-    var(--rule) 140px, var(--rule) calc(100% - 44px), transparent 100%);
-}
-.news-year{display:grid;grid-template-columns:var(--yw) 1fr;column-gap:var(--yg);}
-.news-year + .news-year{margin-top:18px;}
-.news-year__label{
-  position:sticky;top:76px;align-self:start;
-  padding-top:10px;text-align:right;
-  font-size:1.3rem;line-height:1.2;color:var(--on-paper);
-}
-.news-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;}
-.news-list .news-item{
-  position:relative;
-  display:grid;grid-template-columns:34px 78px 1fr;column-gap:12px;align-items:baseline;
-  padding:10px 14px 10px 38px;border-radius:10px;
-  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1), background .25s;
-}
-.news-item::before,
-.news-item.is-latest::after{
-  content:"";position:absolute;left:8px;top:16px;
-  width:12px;height:12px;border-radius:50%;
-}
-.news-item::before{
-  background:var(--c,var(--gold));
-  border:1.5px solid rgba(31,29,39,.55);
-  box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--gold)) 30%,var(--paper));
-  transition:transform .25s cubic-bezier(.2,.7,.2,1);
-}
-.news-item:hover{background:color-mix(in srgb,var(--c,var(--gold)) 10%,transparent);}
-.news-item:hover::before{transform:scale(1.25);}
-.news-item.is-latest::after{
-  border:2px solid var(--c,var(--gold));pointer-events:none;
-  animation:news-ping 2.6s cubic-bezier(0,0,.2,1) infinite;
-}
-@keyframes news-ping{0%{transform:scale(1);opacity:.75;}80%,100%{transform:scale(2.6);opacity:0;}}
-.news-date{
-  font-family:var(--mono);font-size:.76rem;font-weight:500;
-  letter-spacing:.08em;text-transform:uppercase;
-  color:var(--ci,var(--on-paper));
-}
-.news-kind{
-  justify-self:start;white-space:nowrap;
-  font-family:var(--mono);font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--ci,var(--on-paper));
-  background:color-mix(in srgb,var(--c,var(--gold)) 20%,transparent);
-  border:1px solid color-mix(in srgb,var(--c,var(--gold)) 65%,transparent);
-  padding:2px 8px;border-radius:100px;
-}
-.news-text{margin:0;color:var(--on-paper-muted);}
-.news-text b{color:var(--on-paper);font-weight:600;}
-.news-text a{
-  color:var(--on-paper);font-weight:600;text-decoration:none;
-  border-bottom:1.5px solid color-mix(in srgb,var(--c,var(--dllm)) 70%,transparent);
-  transition:color .2s;
-}
-.news-text a:hover{color:var(--games-ink);}
-@media(max-width:760px){
-  .news-list .news-item{grid-template-columns:auto 1fr;row-gap:4px;}
-  .news-item::before,
-  .news-item.is-latest::after{top:14px;}
-  .news-text{grid-column:1 / -1;}
-}
-@media(max-width:600px){
-  .news{--yw:0px;--yg:0px;}
-  .news-year{grid-template-columns:1fr;}
-  .news-year__label{position:static;text-align:left;padding:0 0 4px 38px;font-size:1.15rem;}
-}
-@media(prefers-reduced-motion:reduce){ .news-item.is-latest::after{display:none;} }
-
-/* ============================ PUBLICATIONS ============================ */
-.pubs{background:
-  linear-gradient(180deg, transparent, var(--paper-2) 8%);
-}
-.pubs .note{font-size:.84rem;color:var(--on-paper-muted);margin:-8px 0 20px;}
-.pub-list{display:flex;flex-direction:column;gap:14px;}
-.pub{
-  border:1px solid var(--rule);border-radius:12px;
-  background:var(--card);
-  padding:18px 18px 16px;
-  border-left:3px solid var(--c);
-  transition:transform .25s, box-shadow .25s;
-}
-.pub:hover{
-  transform:translateY(-2px);
-  box-shadow:0 16px 32px -22px color-mix(in srgb,var(--c) 50%, transparent);
-}
-.pub__venue{
-  display:inline-block;
-  font-family:var(--mono);font-size:.72rem;font-weight:600;
-  color:var(--on-paper);
-  background:color-mix(in srgb,var(--c) 34%,transparent);
-  border:1px solid color-mix(in srgb,var(--c) 80%,transparent);
-  padding:2px 9px;border-radius:100px;margin-bottom:8px;
-}
-.pub__title{
-  font-family:var(--display);font-size:1.08rem;line-height:1.3;
-  margin:0 0 6px;
-}
-.pub__title a{text-decoration:none;border-bottom:1.5px solid transparent;transition:border-color .2s,color .2s;}
-.pub__title a:hover{color:var(--games-ink);border-color:color-mix(in srgb,var(--games) 45%,transparent);}
-.pub__authors{
-  font-size:.84rem;color:var(--on-paper-muted);font-style:italic;margin:0 0 6px;
-}
-.pub__authors b{font-weight:600;color:var(--on-paper);font-style:normal;}
-.pub__place{font-size:.84rem;color:var(--on-paper-muted);margin:0 0 12px;}
-.pub__links{display:flex;flex-wrap:wrap;gap:8px;}
-.pbtn{
-  font-family:var(--mono);font-size:.7rem;text-decoration:none;
-  color:var(--on-paper);
-  border:1px solid var(--rule);border-radius:100px;
-  padding:5px 11px;background:var(--paper);
-  transition:border-color .2s, color .2s, background .2s;
-}
-.pbtn:hover{
-  color:var(--games-ink);
-  border-color:color-mix(in srgb,var(--games) 55%,transparent);
-  background:color-mix(in srgb,var(--games) 12%, transparent);
-}
-
-/* ============================ FOOTER ============================ */
-.foot{
-  border-top:1px solid var(--rule);
-  padding:28px 0 36px;
-}
-.foot__inner{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:baseline;justify-content:space-between;}
-.foot a{font-family:var(--mono);font-size:.8rem;color:var(--on-paper);text-decoration:none;border-bottom:1.5px solid var(--games);padding-bottom:2px;}
-.foot a:hover{color:var(--games-ink);}
-.foot__fine{font-family:var(--mono);font-size:.72rem;color:var(--on-paper-muted);letter-spacing:.04em;}
-
-/* ============================ MOTION / A11Y ============================ */
-.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1);}
-.reveal.in{opacity:1;transform:none;}
-a:focus-visible{outline:2px solid var(--games);outline-offset:3px;border-radius:2px;}
-@media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto;}
-  *,*::before,*::after{animation:none!important;transition:none!important;}
-  .reveal{opacity:1;transform:none;}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 </style>
 </head>
 
 <body>
 
-<nav class="nav">
-  <div class="nav__inner">
-    <a class="nav__mark" href="#">Xiaohang&nbsp;Tang</a>
-    <div class="nav__links">
-      <a href="#about">About</a>
-      <a href="#experience">Experience</a>
-      <a href="#research">Research</a>
-      <a href="#news">News</a>
-      <a href="#publications">Publications</a>
-    </div>
-  </div>
-</nav>
+<!-- Floating Corner Controls -->
+<button class="corner-ctrl theme-btn" id="theme-toggle" type="button" aria-label="Toggle light or dark theme">
+  <span id="theme-icon" aria-hidden="true">☀</span>
+  <span id="theme-label">Light</span>
+</button>
 
-<!-- ============================ HERO / ABOUT ============================ -->
-<header class="hero" id="about">
-  <div class="wrap">
-    <div class="reveal">
-      <h1 class="hero__name">Xiaohang Tang</h1>
-      <p class="hero__role">Ph.D. Candidate · UCL AI Centre · University College London</p>
+<button class="corner-ctrl cmdk-btn" id="cmdk-trigger" type="button" aria-label="Open quick search">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+  <span class="cmdk-label">Search</span>
+  <kbd>⌘K</kbd>
+</button>
 
-      <div class="contacts">
-        <a class="cbtn" href="mailto:xiaohangtang6@gmail.com">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
-          </svg>
-          Email
+<div id="main">
+
+  <!-- ==================== HERO BIO CARD ==================== -->
+  <header id="intro">
+    <div class="intro-text">
+      <h1>Xiaohang Tang</h1>
+      <p class="intro-headline">
+        <span>Student Researcher @</span>
+        <span class="inline-org"><img src="assets/logos/gdm.svg" alt="" />Google DeepMind</span>
+        <span class="sep">·</span>
+        <span>Ph.D. Candidate @</span>
+        <span class="inline-org"><img src="assets/logos/ucl.svg" alt="" />UCL AI Centre</span>
+      </p>
+
+      <p>
+        I am a Student Researcher at <b>Google DeepMind</b> working on multi-agent systems, and a PhD candidate at <b>University College London</b> advised by
+        <a class="ilink" href="https://rhinelab.ai/team/ilija-bogunovic" target="_blank" rel="noopener">Ilija Bogunovic</a>, working closely with
+        <a class="ilink" href="https://yangyaodong.com/" target="_blank" rel="noopener">Yaodong Yang</a>.
+        Before my PhD, I earned an MSc in Data Science at UCL and a BSc in Mathematics at Sun Yat-sen University.
+      </p>
+
+      <p>
+        My central research is <span class="si-term">AI Self-Improvement</span> — studying how learning systems can keep improving from signals they generate themselves rather than being capped by external supervision. Across four settings, I build principled closed-loop algorithms:
+        <b>self-play in games</b>
+        (<a class="cite-link" href="#paper-rmdo" data-paper-jump="paper-rmdo">RMDO</a>,
+        <a class="cite-link" href="#paper-adado" data-paper-jump="paper-adado">AdaDO</a>),
+        <b>imagined self-play</b> for robust decision-making
+        (<a class="cite-link" href="#paper-ardt" data-paper-jump="paper-ardt">ARDT</a>,
+        <a class="cite-link" href="#paper-cart" data-paper-jump="paper-cart">CART</a>),
+        <b>self-play alignment</b> for LLMs
+        (<a class="cite-link" href="#paper-rspo" data-paper-jump="paper-rspo">RSPO</a>,
+        <a class="cite-link" href="#paper-rmod" data-paper-jump="paper-rmod">RMOD</a>), and
+        <b>self-distillation</b> for diffusion LLMs
+        (<a class="cite-link" href="#paper-wd1" data-paper-jump="paper-wd1">wd1</a>,
+        <a class="cite-link" href="#paper-gdsd" data-paper-jump="paper-gdsd">GDSD</a>).
+      </p>
+
+      <p class="safety-note">
+        <span class="safety-note-label">Note ·</span>Because unrestrained self-improvement risks objective drift and misaligned dynamics, I ground these loops in regularization, worst-case robustness, and game-theoretic equilibrium guarantees so capable systems remain provably stable and aligned with human intent.
+      </p>
+
+      <div class="social-links">
+        <a class="social-btn" href="mailto:xiaohangtang6@gmail.com" data-tooltip="Email" aria-label="Email">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
         </a>
-        <a class="cbtn" href="https://scholar.google.co.uk/citations?user=VVaL9mwAAAAJ&hl=en&oi=ao" target="_blank" rel="me noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zM5 13.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/>
-          </svg>
-          Scholar
+        <a class="social-btn" href="https://scholar.google.co.uk/citations?user=VVaL9mwAAAAJ&hl=en&oi=ao" target="_blank" rel="me noopener" data-tooltip="Google Scholar" aria-label="Google Scholar">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3 1 9l11 6 9-4.91V17h2V9L12 3zm-7 10.18v4L12 21l7-3.82v-4L12 17l-7-3.82z"/></svg>
         </a>
-        <a class="cbtn" href="https://www.linkedin.com/in/xiaohang-tang-99488a37b" target="_blank" rel="me noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.36V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.11 20.45H3.56V9h3.55v11.45z"/>
-          </svg>
-          LinkedIn
+        <a class="social-btn" href="https://www.linkedin.com/in/xiaohang-tang-99488a37b" target="_blank" rel="me noopener" data-tooltip="LinkedIn" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 10.9v8.37H9.2V10.9H6.46M7.83 6.75A1.6 1.6 0 1 0 7.83 9.95 1.6 1.6 0 0 0 7.83 6.75z"/></svg>
         </a>
-        <a class="cbtn" href="https://x.com/xiaohang_tang" target="_blank" rel="me noopener">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M18.9 2H22l-6.77 7.74L23.2 22h-6.23l-4.88-6.38L6.5 22H3.37l7.24-8.28L2.4 2h6.39l4.41 5.83L18.9 2zm-1.09 18.1h1.72L7.68 3.8H5.83l11.98 16.3z"/>
-          </svg>
-          Twitter
+        <a class="social-btn" href="https://x.com/xiaohang_tang" target="_blank" rel="me noopener" data-tooltip="X (Twitter)" aria-label="X (Twitter)">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
         </a>
       </div>
+    </div>
+  </header>
 
-      <div class="overview">
-        <p>
-          Hi — I'm Xiaohang, currently a Student Researcher at <b>Google&nbsp;DeepMind</b> (London)
-          and a PhD candidate at <b>UCL</b> advised by
-          <a class="ilink" href="https://rhinelab.ai/team/ilija-bogunovic" target="_blank" rel="noopener">Ilija Bogunovic</a>.
-          I have also been fortunate to work closely with
-          <a class="ilink" href="https://yangyaodong.com/" target="_blank" rel="noopener">Yaodong Yang</a>.
+  <!-- ==================== SEGMENTED TABS ==================== -->
+  <nav id="tabs" role="tablist" aria-label="Portfolio sections">
+    <span class="tabs-slider" id="tabs-slider" aria-hidden="true"></span>
+    <button class="tab-btn is-active" type="button" role="tab" aria-selected="true" data-tab="publications">Publications</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="research">Research Map</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="news">News</button>
+    <button class="tab-btn" type="button" role="tab" aria-selected="false" data-tab="experience">Experience</button>
+  </nav>
+
+  <!-- ==================== PANEL 1: PUBLICATIONS ==================== -->
+  <section id="panel-publications" class="tab-panel is-active" role="tabpanel">
+    <div class="pub-filter-bar" role="group" aria-label="Filter papers by research area">
+      <button class="pub-sub-btn is-checked" type="button" data-pub-filter="all">All</button>
+      <button class="pub-sub-btn" type="button" data-pub-filter="dllm">Diffusion LLMs</button>
+      <button class="pub-sub-btn" type="button" data-pub-filter="llm">LLM Alignment</button>
+      <button class="pub-sub-btn" type="button" data-pub-filter="robot">Robust RL</button>
+      <button class="pub-sub-btn" type="button" data-pub-filter="games">Games &amp; MARL</button>
+      <button class="pub-sub-btn" type="button" data-pub-filter="theory">Foundations</button>
+    </div>
+
+    <!-- Group 1: Diffusion LLM -->
+    <div class="pub-group" data-domain="dllm">
+      <div class="pub-topic-heading">
+        <h2 class="pub-topic-title">Diffusion LLM Post-Training</h2>
+        <span class="pub-topic-mech">Self-Distillation</span>
+      </div>
+
+      <div class="pub-list">
+        <article class="paper-card" id="paper-gdsd">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/gdsd.gif?v=4"
+                  data-fig="assets/papers/gdsd-fig.png"
+                  data-title="GDSD: Reinforcement Learning as Guided Denoiser Self-Distillation for Diffusion Language Models (NeurIPS 2026)"
+                  data-href="https://arxiv.org/abs/2605.13268"
+                  aria-label="Preview GDSD visual and paper figure">
+            <img src="assets/papers/gdsd.gif?v=4" alt="Animated illustration of GDSD masked token unmasking and guided denoiser self-distillation." width="680" height="425" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">NeurIPS 2026</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Likelihood-Free RL</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2605.13268" target="_blank" rel="noopener">GDSD: Reinforcement Learning as Guided Denoiser Self-Distillation for Diffusion Language Models</a>
+            </h3>
+            <p class="paper-authors"><b>Xiaohang Tang</b>, Keyue Jiang, Che Liu, Qifang Zhao, Xiaoxiao Xu, Sangwoong Yoon, Ilija Bogunovic</p>
+            <p class="paper-tldr">Recasts dLLM reinforcement learning as distilling a reward-guided denoiser back into itself — completely likelihood-free, ELBO-free, and off-policy stable.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2605.13268" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2605.13268" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="paper-card" id="paper-wd1">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/wd1.gif?v=4"
+                  data-fig="assets/papers/wd1-fig.png"
+                  data-title="wd1: Weighted Policy Optimization for Reasoning in Diffusion Language Models (ICLR 2026)"
+                  data-href="https://arxiv.org/abs/2507.08838"
+                  aria-label="Preview wd1 visual and paper figure">
+            <img src="assets/papers/wd1.gif?v=4" alt="Animated comparison showing noisy ELBO ratios versus stable ratio-free wd1 policy optimization." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">ICLR 2026</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Ratio-Free RL</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2507.08838" target="_blank" rel="noopener">wd1: Weighted Policy Optimization for Reasoning in Diffusion Language Models</a>
+            </h3>
+            <p class="paper-authors"><b>Xiaohang Tang</b>, Rares Dolga, Sangwoong Yoon, Ilija Bogunovic</p>
+            <p class="paper-tldr">Eliminates high-variance ELBO importance ratios via ratio-free weighted policy optimization, unlocking stable reasoning RL for diffusion LLMs.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2507.08838" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2507.08838" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Group 2: LLM Post-Training -->
+    <div class="pub-group" data-domain="llm">
+      <div class="pub-topic-heading">
+        <h2 class="pub-topic-title">LLM Post-Training &amp; Alignment</h2>
+        <span class="pub-topic-mech">Self-Play Alignment</span>
+      </div>
+
+      <div class="pub-list">
+        <article class="paper-card" id="paper-rspo">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/rspo.gif?v=4"
+                  data-fig="assets/papers/rspo-fig.png"
+                  data-title="RSPO: Regularized Self-Play Alignment of Large Language Models (ICML 2026)"
+                  data-href="https://arxiv.org/abs/2503.00030"
+                  aria-label="Preview RSPO visual and paper figure">
+            <img src="assets/papers/rspo.gif?v=4" alt="Animated spiral to Nash equilibrium for RSPO versus RLHF cycling, alongside AlpacaEval-2 win rates." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">ICML 2026</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Nash Convergence</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2503.00030" target="_blank" rel="noopener">RSPO: Regularized Self-Play Alignment of Large Language Models</a>
+            </h3>
+            <p class="paper-authors"><b>Xiaohang Tang</b>, Sangwoong Yoon, Seongho Son, Huizhuo Yuan, Quanquan Gu, Ilija Bogunovic</p>
+            <p class="paper-tldr">Formulates LLM preference optimization as a regularized two-player game played against itself, achieving provable last-iterate Nash convergence and strong AlpacaEval-2 / Arena-Hard gains.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2503.00030" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2503.00030" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="paper-card" id="paper-rmod">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/rmod.gif?v=4"
+                  data-fig="assets/papers/rmod-fig.png"
+                  data-title="Robust Multi-Objective Controlled Decoding of Large Language Models (ICLR 2026)"
+                  data-href="https://arxiv.org/abs/2503.08796"
+                  aria-label="Preview RMOD visual and paper figure">
+            <img src="assets/papers/rmod.gif?v=4" alt="Animated comparison of fixed-weight decoding versus RMOD Nash multi-objective decoding." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">ICLR 2026</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Test-Time Alignment</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2503.08796" target="_blank" rel="noopener">Robust Multi-Objective Controlled Decoding of Large Language Models</a>
+            </h3>
+            <p class="paper-authors">Seongho Son, William Bankes, Sangwoong Yoon, Shyam Sundhar Ramesh, <b>Xiaohang Tang</b>, Ilija Bogunovic</p>
+            <p class="paper-tldr">Solves a min–max game at inference time against worst-case reward weightings, delivering balanced multi-objective alignment without retraining.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2503.08796" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2503.08796" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Group 3: Robust Decision-Making -->
+    <div class="pub-group" data-domain="robot">
+      <div class="pub-topic-heading">
+        <h2 class="pub-topic-title">Robust Decision-Making</h2>
+        <span class="pub-topic-mech">Imagined Self-Play</span>
+      </div>
+
+      <div class="pub-list">
+        <article class="paper-card" id="paper-cart">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/cart.gif?v=4"
+                  data-fig="assets/papers/cart-fig.png"
+                  data-title="CART: Robust Adversarial RL in Stochastic Games via Sequence Modeling (NeurIPS 2025 Reliable ML)"
+                  data-href="https://arxiv.org/abs/2510.17499"
+                  aria-label="Preview CART visual and paper figure">
+            <img src="assets/papers/cart.gif?v=4" alt="Animated stochastic transition tree showing CART calibrating worst-case returns under stochasticity." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">NeurIPS 2025 · Reliable ML</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Stochastic Games</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2510.17499" target="_blank" rel="noopener">Robust Adversarial Reinforcement Learning in Stochastic Games via Sequence Modeling</a>
+            </h3>
+            <p class="paper-authors"><b>Xiaohang Tang</b>, Zhuowen Cheng, Satyabrat Kumar</p>
+            <p class="paper-tldr">Disentangles environmental stochasticity from adversarial actions in return-conditioned sequence models to avoid overly pessimistic or optimistic value estimates.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2510.17499" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2510.17499" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="paper-card" id="paper-ardt">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/ardt.gif?v=4"
+                  data-fig="assets/papers/ardt-fig.png"
+                  data-title="Adversarially Robust Decision Transformer (NeurIPS 2024)"
+                  data-href="https://arxiv.org/abs/2405.18406"
+                  aria-label="Preview ARDT visual and paper figure">
+            <img src="assets/papers/ardt.gif?v=4" alt="Animated minimax game tree illustrating Adversarially Robust Decision Transformer." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">NeurIPS 2024</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Offline Robust RL</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2405.18406" target="_blank" rel="noopener">Adversarially Robust Decision Transformer</a>
+            </h3>
+            <p class="paper-authors"><b>Xiaohang Tang</b>, Afonso Marques, Parameswaran Kamalaruban, Ilija Bogunovic</p>
+            <p class="paper-tldr">Conditions sequence models on minimax worst-case returns learned against an imagined adversary purely from offline trajectories.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2405.18406" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2405.18406" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Group 4: Games & Multi-Agent Systems -->
+    <div class="pub-group" data-domain="games">
+      <div class="pub-topic-heading">
+        <h2 class="pub-topic-title">Games &amp; Multi-Agent Systems</h2>
+        <span class="pub-topic-mech">Self-Play</span>
+      </div>
+
+      <div class="pub-list">
+        <article class="paper-card" id="paper-adado">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/adado.gif?v=4"
+                  data-fig="assets/papers/adado-fig.png"
+                  data-title="AdaDO: Sample-Efficient Regret-Minimizing Double Oracle for Extensive-Form Games (JMLR)"
+                  data-href="https://arxiv.org/abs/2411.00954"
+                  aria-label="Preview AdaDO visual and paper figure">
+            <img src="assets/papers/adado.gif?v=4" alt="Animated adaptive strategy pool matrix expansion and sample complexity reduction for AdaDO." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">JMLR</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Adaptive Strategy Pool</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2411.00954" target="_blank" rel="noopener">Sample-Efficient Regret-Minimizing Double Oracle for Extensive-Form Games</a>
+            </h3>
+            <p class="paper-authors"><b>Xiaohang Tang</b>, Chiyuan Wang, Chengdong Ma, Ilija Bogunovic, Stephen McAleer, Yaodong Yang</p>
+            <p class="paper-tldr">Adaptively schedules restricted-game regret minimization and best-response expansion to reach Nash equilibria with substantially fewer oracle samples.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2411.00954" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2411.00954" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="paper-card" id="paper-rmdo">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/rmdo.gif?v=4"
+                  data-fig="assets/papers/rmdo-fig.png"
+                  data-title="RMDO: Regret-Minimizing Double Oracle for Extensive-Form Games (ICML 2023)"
+                  data-href="https://arxiv.org/abs/2304.10498"
+                  aria-label="Preview RMDO visual and paper figure">
+            <img src="assets/papers/rmdo.gif?v=4" alt="Animated log-exploitability curves comparing XODO, XDO, and RMDO on Leduc Poker and Oshi Zumo." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">ICML 2023</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Extensive-Form Games</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2304.10498" target="_blank" rel="noopener">Regret-Minimizing Double Oracle for Extensive-Form Games</a>
+            </h3>
+            <p class="paper-authors"><b>Xiaohang Tang</b>, Le Cong Dinh, Stephen Marcus McAleer, Yaodong Yang</p>
+            <p class="paper-tldr">Couples no-regret updates with periodic best-response population expansion, achieving polynomial sample complexity in large extensive-form games.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2304.10498" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2304.10498" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Group 5: RL Foundations -->
+    <div class="pub-group" data-domain="theory">
+      <div class="pub-topic-heading">
+        <h2 class="pub-topic-title">Reinforcement Learning Foundations</h2>
+        <span class="pub-topic-mech">Continuing Control</span>
+      </div>
+
+      <div class="pub-list">
+        <article class="paper-card" id="paper-atr">
+          <button class="paper-teaser-wrap" type="button"
+                  data-gif="assets/papers/atr.gif?v=4"
+                  data-fig="assets/papers/atr-fig.png"
+                  data-title="Average-Reward Reinforcement Learning with Trust Region Methods (IJCAI 2021)"
+                  data-href="https://arxiv.org/abs/2106.03442"
+                  aria-label="Preview APO visual and paper figure">
+            <img src="assets/papers/atr.gif?v=4" alt="Animated MuJoCo training curves comparing Average-Reward Policy Optimization against discounted PPO." width="680" height="425" loading="lazy" />
+          </button>
+          <div class="paper-info">
+            <div class="paper-kicker">
+              <span class="paper-venue">IJCAI 2021</span>
+              <span class="paper-kicker-sep">·</span>
+              <span class="paper-tag">Trust-Region RL</span>
+            </div>
+            <h3 class="paper-title">
+              <a href="https://arxiv.org/abs/2106.03442" target="_blank" rel="noopener">Average-Reward Reinforcement Learning with Trust Region Methods</a>
+            </h3>
+            <p class="paper-authors">Xiaoteng Ma, <b>Xiaohang Tang</b>, Li Xia, Jun Yang, Qianchuan Zhao</p>
+            <p class="paper-tldr">Derives monotonic-improvement trust-region bounds directly for continuing average-reward MDPs without discount-factor tuning.</p>
+            <div class="paper-links-row">
+              <a class="paper-action" href="https://arxiv.org/abs/2106.03442" target="_blank" rel="noopener">arXiv ↗</a>
+              <a class="paper-action" href="https://arxiv.org/pdf/2106.03442" target="_blank" rel="noopener">PDF ↗</a>
+              <button class="paper-action js-open-fig" type="button">Paper Figure ⤢</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 2: RESEARCH MAP ==================== -->
+  <section id="panel-research" class="tab-panel" role="tabpanel">
+    <div class="arch-sheet">
+      <div class="arch-top">
+        <div class="arch-eyebrow">Research Architecture</div>
+        <h2>Self-Improvement: From Games to Post-Training</h2>
+        <p class="arch-sub">
+          External supervision caps a model at the level of its annotators. My work studies a single closed loop — <b>act, evaluate against a self-generated counterpart, and update</b> — across four problem families.
         </p>
-        <div class="overview__focus">
-          <p>
-            <b>My central research is AI self-improvement:</b> studying how a learning system can keep improving
-            from signals it generates itself. As people learn by practicing and refining rather than
-            following an answer key, such a system keeps learning by interacting with the open world, instead
-            of being capped by external supervision that is expensive and limited to its supervisor's level.
-          </p>
-          <p>
-            <b>Self-play in games.</b>
-            <a class="ilink" href="https://arxiv.org/abs/2304.10498" target="_blank" rel="noopener">RMDO</a> (ICML 2023)
-            grows a strategy pool with best responses to the current equilibrium, converging to a Nash
-            equilibrium in extensive-form games;
-            <a class="ilink" href="https://arxiv.org/abs/2411.00954" target="_blank" rel="noopener">AdaDO</a> (JMLR)
-            makes this expansion adaptive and sample-efficient.
-          </p>
-          <p>
-            <b>Imagined self-play for robust decision-making.</b>
-            <a class="ilink" href="https://arxiv.org/abs/2407.18414" target="_blank" rel="noopener">ARDT</a> (NeurIPS 2024)
-            trains a sequence model against an adversary imagined from offline data;
-            <a class="ilink" href="https://arxiv.org/abs/2510.11877" target="_blank" rel="noopener">CART</a>
-            (NeurIPS 2025 Workshop) extends this to stochastic games.
-          </p>
-          <p>
-            <b>Self-play alignment for LLMs.</b>
-            <a class="ilink" href="https://arxiv.org/abs/2503.00030" target="_blank" rel="noopener">RSPO</a> (ICML 2026)
-            treats preference optimization as a game the model plays against itself, with plug-and-play
-            regularization and provable Nash convergence;
-            <a class="ilink" href="https://arxiv.org/abs/2503.08796" target="_blank" rel="noopener">RMOD</a> (ICLR 2026)
-            brings the same game view to controlled decoding (test-time alignment), against a worst-case
-            weighting of objectives.
-          </p>
-          <p>
-            <b>Self-distillation for diffusion LLMs.</b>
-            <a class="ilink" href="https://arxiv.org/abs/2507.08838" target="_blank" rel="noopener">wd1</a> (ICLR 2026)
-            is ratio-free reinforcement learning for dLLM reasoning;
-            <a class="ilink" href="https://arxiv.org/abs/2605.29398" target="_blank" rel="noopener">GDSD</a> (NeurIPS 2026)
-            recasts RL as distilling a reward-guided version of the denoiser back into itself, completely
-            likelihood-free and ELBO-free.
-          </p>
-        </div>
-        <p>
-          Before the PhD, I received an MSc in Data Science from UCL and a BSc in Mathematics from
-          Sun Yat-sen University (SYSU).
-        </p>
       </div>
-    </div>
-  </div>
-</header>
 
-<!-- ============================ EXPERIENCE ============================ -->
-<section id="experience" class="experience">
-  <div class="wrap">
-    <h2 class="section-title reveal" style="--c:var(--games)"><span class="mark"></span>Experience</h2>
-    <div class="exp">
-      <article class="exp-card reveal">
-        <div class="exp-logo"><img src="assets/logos/gdm.svg" alt="Google DeepMind logo" /></div>
-        <div>
-          <h3>Student Researcher</h3>
-          <p class="exp-meta"><b>Google DeepMind</b> · London, UK · <span class="when">Jun 2026 – present</span></p>
-          <p>Working on multi-agent systems.</p>
-        </div>
-      </article>
-      <article class="exp-card reveal">
-        <div class="exp-logo"><img src="assets/logos/tencent.png" alt="Tencent logo" /></div>
-        <div>
-          <h3>Research Scientist (Intern)</h3>
-          <p class="exp-meta"><b>Tencent LightSpeed Studio</b> · London, UK · <span class="when">Dec 2025 – May 2026</span></p>
-          <p>Working on the stability of LLM RL post-training.</p>
-        </div>
-      </article>
-      <article class="exp-card reveal">
-        <div class="exp-logo"><img src="assets/logos/ucl.svg" alt="UCL logo" /></div>
-        <div>
-          <h3>PhD Candidate</h3>
-          <p class="exp-meta"><b>University College London</b> · London, UK</p>
-          <p>Research on AI self-improvement, advised by
-            <a class="ilink" href="https://rhinelab.ai/team/ilija-bogunovic" target="_blank" rel="noopener">Ilija Bogunovic</a>.</p>
-        </div>
-      </article>
-    </div>
-  </div>
-</section>
+      <div class="arch-svg-scroll">
+        <svg class="arch-svg" id="arch-svg" viewBox="0 0 960 284" role="img" aria-label="Architectural schematic showing Closed-Loop Self-Improvement branching into Games, Robust RL, LLM Alignment, and Diffusion LLMs.">
+          <!-- Connecting Branches -->
+          <path class="svg-branch" data-b="games" d="M326 118 C 258 118, 248 58, 198 58" />
+          <path class="svg-branch" data-b="robot" d="M326 166 C 258 166, 248 226, 198 226" />
+          <path class="svg-branch" data-b="llm"   d="M634 118 C 702 118, 712 58, 762 58" />
+          <path class="svg-branch" data-b="dllm"  d="M634 166 C 702 166, 712 226, 762 226" />
 
-<!-- ============================ RESEARCH DIRECTION ============================ -->
-<section id="research" class="research">
-  <div class="wrap">
-    <p class="eyebrow reveal">Research direction</p>
-    <h2 class="research__lead reveal">Self-improvement: from games to post-training</h2>
-    <p class="research__blurb reveal">
-      A common loop — act, evaluate, update — instantiated across four problem families,
-      from expanding strategy pools in games to distilling a denoiser from its own guided signals.
-    </p>
-    <div class="tags reveal">
-      <a class="tag" href="#games-work" style="--c:var(--games);--ci:var(--games-ink)">Self-play</a>
-      <a class="tag" href="#embodied-work" style="--c:var(--robot);--ci:var(--robot-ink)">Imagined self-play</a>
-      <a class="tag" href="#llm-work" style="--c:var(--llm);--ci:var(--llm-ink)">Self-play alignment</a>
-      <a class="tag" href="#dllm-work" style="--c:var(--dllm);--ci:var(--dllm-ink)">Self-distillation</a>
-    </div>
+          <!-- Central Engraved Frame -->
+          <rect x="326" y="88" width="308" height="108" rx="10" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.6" />
+          <line x1="346" y1="138" x2="614" y2="138" stroke="var(--border)" stroke-width="1" />
+          <text x="480" y="121" text-anchor="middle" font-family="var(--display)" font-style="italic" font-size="20" font-weight="500" fill="var(--ink)">Closed-Loop Self-Improvement</text>
+          <text x="480" y="160" text-anchor="middle" font-family="var(--mono)" font-size="11.5" font-weight="600" fill="var(--accent)">1. Act   →   2. Self-Evaluate   →   3. No-Regret Update</text>
+          <text x="480" y="180" text-anchor="middle" font-family="var(--body)" font-size="11.5" fill="var(--ink-muted)">Signal scales with the learner rather than static labels</text>
 
-    <figure class="loopfig reveal" id="spectrum">
-      <svg class="hub-svg" viewBox="0 0 1200 455" role="img"
-           aria-label="Diagram: a central self-improvement core with branches radiating outward to four problem families — games and multi-agent systems, robust decision-making, LLM post-training, and diffusion LLM post-training.">
-        <defs>
-          <radialGradient id="ballg" cx="38%" cy="32%" r="78%">
-            <stop offset="0%" stop-color="#fffef2"/>
-            <stop offset="100%" stop-color="#f5eec9"/>
-          </radialGradient>
-        </defs>
-
-        <g class="branchg" id="bg-games">
-          <path class="branch" style="stroke:var(--games); animation-delay:.15s"
-                d="M461 317 C 380 330, 300 342, 204 350"/>
-          <circle class="pulse" r="4.5" style="fill:var(--games);stroke:rgba(31,29,39,.6);stroke-width:1;">
-            <animateMotion dur="3s" begin="1.6s" repeatCount="indefinite"
-                           path="M461 317 C 380 330, 300 342, 204 350"/>
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1"
-                     dur="3s" begin="1.6s" repeatCount="indefinite"/>
-          </circle>
-        </g>
-        <g class="branchg" id="bg-robot">
-          <path class="branch" style="stroke:var(--robot); animation-delay:.3s"
-                d="M488 215 C 452 188, 415 158, 376 134"/>
-          <circle class="pulse" r="4.5" style="fill:var(--robot);stroke:rgba(31,29,39,.6);stroke-width:1;">
-            <animateMotion dur="3s" begin="2s" repeatCount="indefinite"
-                           path="M488 215 C 452 188, 415 158, 376 134"/>
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1"
-                     dur="3s" begin="2s" repeatCount="indefinite"/>
-          </circle>
-        </g>
-        <g class="branchg" id="bg-llm">
-          <path class="branch" style="stroke:var(--llm); animation-delay:.45s"
-                d="M712 215 C 748 188, 785 158, 824 134"/>
-          <circle class="pulse" r="4.5" style="fill:var(--llm);stroke:rgba(31,29,39,.6);stroke-width:1;">
-            <animateMotion dur="3s" begin="2.4s" repeatCount="indefinite"
-                           path="M712 215 C 748 188, 785 158, 824 134"/>
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1"
-                     dur="3s" begin="2.4s" repeatCount="indefinite"/>
-          </circle>
-        </g>
-        <g class="branchg" id="bg-dllm">
-          <path class="branch" style="stroke:var(--dllm); animation-delay:.6s"
-                d="M739 317 C 820 330, 900 342, 1012 350"/>
-          <circle class="pulse" r="4.5" style="fill:var(--dllm);stroke:rgba(31,29,39,.6);stroke-width:1;">
-            <animateMotion dur="3s" begin="2.8s" repeatCount="indefinite"
-                           path="M739 317 C 820 330, 900 342, 1012 350"/>
-            <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.8;1"
-                     dur="3s" begin="2.8s" repeatCount="indefinite"/>
-          </circle>
-        </g>
-
-        <g class="nodeg ballw">
-          <circle class="ripple" cx="600" cy="300" r="122" fill="none"
-                  style="stroke:var(--gold)" stroke-width="2.5"/>
-          <circle class="orbit" cx="600" cy="300" r="134" fill="none"
-                  style="stroke:var(--gold-ink)" stroke-width="1.5" stroke-dasharray="3 8" opacity=".5"/>
-          <circle class="core" cx="600" cy="300" r="122" fill="url(#ballg)"
-                  style="stroke:rgba(31,29,39,.78)" stroke-width="2.5"/>
-          <text class="ballt" x="600" y="296" text-anchor="middle">Self-improvement</text>
-          <text class="balls" x="600" y="328" text-anchor="middle">act · evaluate · update</text>
-        </g>
-
-        <a href="#games-work" data-domain="games" aria-label="Games and multi-agent systems — see papers">
-          <g class="nodeg">
-            <text class="title" x="186" y="274" text-anchor="middle">Games &amp; multi-agent systems</text>
-            <text class="mech"  x="186" y="298" text-anchor="middle" style="fill:var(--games-ink)">self-play</text>
-            <text class="sub"   x="186" y="320" text-anchor="middle">improving against its own best responses</text>
-            <circle cx="186" cy="350" r="15" style="fill:var(--games)" opacity=".4"/>
-            <circle cx="186" cy="350" r="8"  style="fill:var(--games);stroke:rgba(31,29,39,.75);stroke-width:1.5;"/>
+          <!-- Left Top: Games -->
+          <g class="svg-node" data-b="games" data-jump-filter="games">
+            <rect x="14" y="20" width="184" height="76" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <text x="106" y="48" text-anchor="middle" font-family="var(--display)" font-size="14.5" font-weight="500" fill="var(--ink)">Games &amp; MARL</text>
+            <text x="106" y="67" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="600" fill="var(--accent)">RMDO · AdaDO</text>
+            <text x="106" y="84" text-anchor="middle" font-family="var(--body)" font-size="11" fill="var(--ink-muted)">vs. best-response oracle</text>
           </g>
-        </a>
 
-        <a href="#embodied-work" data-domain="robot" aria-label="Robust Decision-Making — see papers">
-          <g class="nodeg">
-            <text class="title" x="365" y="46" text-anchor="middle">Robust Decision-Making</text>
-            <text class="mech"  x="365" y="70" text-anchor="middle" style="fill:var(--robot-ink)">imagined self-play</text>
-            <text class="sub"   x="365" y="92" text-anchor="middle">planning against imagined adversary</text>
-            <circle cx="365" cy="122" r="15" style="fill:var(--robot)" opacity=".4"/>
-            <circle cx="365" cy="122" r="8"  style="fill:var(--robot);stroke:rgba(31,29,39,.75);stroke-width:1.5;"/>
+          <!-- Left Bottom: Robust RL -->
+          <g class="svg-node" data-b="robot" data-jump-filter="robot">
+            <rect x="14" y="188" width="184" height="76" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <text x="106" y="216" text-anchor="middle" font-family="var(--display)" font-size="14.5" font-weight="500" fill="var(--ink)">Robust RL</text>
+            <text x="106" y="235" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="600" fill="var(--accent)">ARDT · CART</text>
+            <text x="106" y="252" text-anchor="middle" font-family="var(--body)" font-size="11" fill="var(--ink-muted)">vs. imagined adversary</text>
           </g>
-        </a>
 
-        <a href="#llm-work" data-domain="llm" aria-label="LLM post-training — see papers">
-          <g class="nodeg">
-            <text class="title" x="835" y="46" text-anchor="middle">LLM post-training</text>
-            <text class="mech"  x="835" y="70" text-anchor="middle" style="fill:var(--llm-ink)">self-play alignment</text>
-            <text class="sub"   x="835" y="92" text-anchor="middle">optimizing preferences against its older self</text>
-            <circle cx="835" cy="122" r="15" style="fill:var(--llm)" opacity=".4"/>
-            <circle cx="835" cy="122" r="8"  style="fill:var(--llm);stroke:rgba(31,29,39,.75);stroke-width:1.5;"/>
+          <!-- Right Top: LLM Alignment -->
+          <g class="svg-node" data-b="llm" data-jump-filter="llm">
+            <rect x="762" y="20" width="184" height="76" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <text x="854" y="48" text-anchor="middle" font-family="var(--display)" font-size="14.5" font-weight="500" fill="var(--ink)">LLM Alignment</text>
+            <text x="854" y="67" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="600" fill="var(--accent)">RSPO · RMOD</text>
+            <text x="854" y="84" text-anchor="middle" font-family="var(--body)" font-size="11" fill="var(--ink-muted)">vs. preference counterpart</text>
           </g>
-        </a>
 
-        <a href="#dllm-work" data-domain="dllm" aria-label="Diffusion LLM post-training — see papers">
-          <g class="nodeg">
-            <text class="title" x="1030" y="274" text-anchor="middle">Diffusion LLM post-training</text>
-            <text class="mech"  x="1030" y="298" text-anchor="middle" style="fill:var(--dllm-ink)">self-distillation</text>
-            <text class="sub"   x="1030" y="320" text-anchor="middle">distilling its own reward guided denoiser</text>
-            <circle cx="1030" cy="350" r="15" style="fill:var(--dllm)" opacity=".4"/>
-            <circle cx="1030" cy="350" r="8"  style="fill:var(--dllm);stroke:rgba(31,29,39,.75);stroke-width:1.5;"/>
+          <!-- Right Bottom: Diffusion LLM -->
+          <g class="svg-node" data-b="dllm" data-jump-filter="dllm">
+            <rect x="762" y="188" width="184" height="76" rx="8" fill="var(--surface)" stroke="var(--border-strong)" stroke-width="1.3" />
+            <text x="854" y="216" text-anchor="middle" font-family="var(--display)" font-size="14.5" font-weight="500" fill="var(--ink)">Diffusion LLMs</text>
+            <text x="854" y="235" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="600" fill="var(--accent)">GDSD · wd1</text>
+            <text x="854" y="252" text-anchor="middle" font-family="var(--body)" font-size="11" fill="var(--ink-muted)">from guided denoiser</text>
           </g>
-        </a>
-      </svg>
-
-      <div class="hub-mobile">
-        <div class="ball">
-          <div class="t">Self-improvement</div>
-          <div class="s">act · evaluate · update</div>
-        </div>
-        <div class="stem"></div>
-        <ul>
-          <li style="--c:var(--games);--ci:var(--games-ink)"><a href="#games-work"><div class="t">Games &amp; multi-agent systems</div><div class="m">self-play</div><div class="s">improving against its own best responses</div></a></li>
-          <li style="--c:var(--llm);--ci:var(--llm-ink)"><a href="#llm-work"><div class="t">LLM post-training</div><div class="m">self-play alignment</div><div class="s">optimizing preferences against its older self</div></a></li>
-          <li style="--c:var(--robot);--ci:var(--robot-ink)"><a href="#embodied-work"><div class="t">Robust Decision-Making</div><div class="m">imagined self-play</div><div class="s">planning against imagined adversary</div></a></li>
-          <li style="--c:var(--dllm);--ci:var(--dllm-ink)"><a href="#dllm-work"><div class="t">Diffusion LLM post-training</div><div class="m">self-distillation</div><div class="s">distilling its own reward guided denoiser</div></a></li>
-        </ul>
+        </svg>
       </div>
-    </figure>
 
-    <div class="domains">
-      <article class="dcard reveal" id="games-work" style="--c:var(--games);--ci:var(--games-ink)">
-        <div class="dcard__mech">Self-play</div>
-        <h3>Games &amp; multi-agent RL</h3>
-        <p class="dcard__blurb">Where self-improvement is literal: iteratively expanding a strategy pool with best responses to its equilibrium, converging to global Nash equilibrium sample-efficiently.</p>
-        <ul>
-          <li><a class="plink t" href="https://arxiv.org/abs/2304.10498" target="_blank" rel="noopener">Regret-Minimizing Double Oracle for Extensive-Form Games</a><span class="meta"><span class="venue">ICML 2023</span>Periodic DO, polynomial sample complexity</span></li>
-          <li><a class="plink t" href="https://arxiv.org/abs/2411.00954" target="_blank" rel="noopener">Sample-Efficient Regret-Minimizing Double Oracle</a><span class="meta"><span class="venue">JMLR</span>adaptive strategy pool expansion</span></li>
-        </ul>
-      </article>
+      <div class="domain-matrix">
+        <article class="dcell">
+          <div class="dcell-mech">Self-Distillation</div>
+          <h3>Diffusion LLM Post-Training</h3>
+          <p class="dcell-desc">Post-training masked diffusion language models without intractable likelihoods or high-variance ELBO importance ratios.</p>
+          <p class="dcell-meta">
+            <strong>Signal</strong> Reward-guided teacher denoiser trajectories<br />
+            <strong>Guarantee</strong> Likelihood-free, ELBO-free off-policy distillation
+          </p>
+          <div class="dcell-papers">
+            <a class="cite-link" href="#paper-gdsd" data-paper-jump="paper-gdsd">GDSD · NeurIPS 26</a>
+            <a class="cite-link" href="#paper-wd1" data-paper-jump="paper-wd1">wd1 · ICLR 26</a>
+          </div>
+        </article>
 
-      <article class="dcard reveal" id="embodied-work" style="--c:var(--robot);--ci:var(--robot-ink)">
-        <div class="dcard__mech">Imagined self-play</div>
-        <h3>Robust Decision-Making</h3>
-        <p class="dcard__blurb">Worst-case-aware agents for adversarial environments: sequence models that condition on returns against imagined adversaries.</p>
-        <ul>
-          <li><a class="plink t" href="https://arxiv.org/abs/2407.18414" target="_blank" rel="noopener">Adversarially Robust Decision Transformer</a><span class="meta"><span class="venue">NeurIPS 2024</span>invited talk, DeepMind Game Theory Group</span></li>
-          <li><a class="plink t" href="https://arxiv.org/abs/2510.11877" target="_blank" rel="noopener">Robust Adversarial RL in Stochastic Games via Sequence Modeling</a><span class="meta"><span class="venue">NeurIPS 2025</span>Reliable ML Workshop</span></li>
-        </ul>
-      </article>
+        <article class="dcell">
+          <div class="dcell-mech">Self-Play Alignment</div>
+          <h3>LLM Post-Training &amp; Decoding</h3>
+          <p class="dcell-desc">Casting non-transitive human preferences and multi-objective decoding as two-player zero-sum games.</p>
+          <p class="dcell-meta">
+            <strong>Counterpart</strong> Policy iterate / worst-case reward weights<br />
+            <strong>Guarantee</strong> Provable last-iterate Nash equilibrium convergence
+          </p>
+          <div class="dcell-papers">
+            <a class="cite-link" href="#paper-rspo" data-paper-jump="paper-rspo">RSPO · ICML 26</a>
+            <a class="cite-link" href="#paper-rmod" data-paper-jump="paper-rmod">RMOD · ICLR 26</a>
+          </div>
+        </article>
 
-      <article class="dcard reveal" id="llm-work" style="--c:var(--llm);--ci:var(--llm-ink)">
-        <div class="dcard__mech">Self-play alignment</div>
-        <h3>LLM post-training</h3>
-        <p class="dcard__blurb">Self-play carried into alignment: a policy improved against itself to approximate the Nash equilibrium of the preference optimization game.</p>
-        <ul>
-          <li><a class="plink t" href="https://arxiv.org/abs/2503.00030" target="_blank" rel="noopener">RSPO: Regularized Self-Play Alignment of LLMs</a><span class="meta"><span class="venue">ICML 2026</span>plug-and-play regularization, provable Nash convergence</span></li>
-          <li><a class="plink t" href="https://arxiv.org/abs/2503.08796" target="_blank" rel="noopener">Robust Multi-Objective Controlled Decoding of LLMs</a><span class="meta"><span class="venue">ICLR 2026</span>worst-case multi-objective decoding via Nash equilibrium</span></li>
-        </ul>
-      </article>
+        <article class="dcell">
+          <div class="dcell-mech">Imagined Self-Play</div>
+          <h3>Robust Offline Decision-Making</h3>
+          <p class="dcell-desc">Training sequence models to plan safely against worst-case opponents and stochastic transitions inferred from static datasets.</p>
+          <p class="dcell-meta">
+            <strong>Counterpart</strong> Imagined worst-case adversary in offline data<br />
+            <strong>Guarantee</strong> Minimax &amp; expectation-calibrated return conditioning
+          </p>
+          <div class="dcell-papers">
+            <a class="cite-link" href="#paper-cart" data-paper-jump="paper-cart">CART · NeurIPS 25</a>
+            <a class="cite-link" href="#paper-ardt" data-paper-jump="paper-ardt">ARDT · NeurIPS 24</a>
+          </div>
+        </article>
 
-      <article class="dcard reveal" id="dllm-work" style="--c:var(--dllm);--ci:var(--dllm-ink)">
-        <div class="dcard__mech">Self-distillation</div>
-        <h3>Diffusion LLM post-training</h3>
-        <p class="dcard__blurb">The newest instantiation: post-training a denoiser on signals it already generates, without unstable likelihood-ratio estimates.</p>
-        <ul>
-          <li><a class="plink t" href="https://arxiv.org/abs/2605.29398" target="_blank" rel="noopener">GDSD: RL as Guided Denoiser Self-Distillation</a><span class="meta"><span class="venue">NeurIPS 2026</span>stable dLLM post-training</span></li>
-          <li><a class="plink t" href="https://arxiv.org/abs/2507.08838" target="_blank" rel="noopener">wd1: Weighted Policy Optimization for Reasoning</a><span class="meta"><span class="venue">ICLR 2026</span>ratio-free reinforcement learning for dLLM reasoning</span></li>
-        </ul>
-      </article>
-    </div>
-  </div>
-</section>
-
-<hr class="section-rule wrap" />
-
-<!-- ============================ NEWS ============================ -->
-<section id="news">
-  <div class="wrap">
-    <h2 class="section-title reveal" style="--c:var(--gold)"><span class="mark"></span>News</h2>
-    <div class="news">
-      <div class="news-year">
-        <h3 class="news-year__label reveal">2026</h3>
-        <ol class="news-list">
-          <li class="news-item is-latest reveal" style="--c:var(--gold);--ci:var(--gold-ink)">
-            <time class="news-date" datetime="2026-10">Oct</time><span class="news-kind">Talk</span>
-            <p class="news-text">Invited talk on <b>No-Regret Self-Improvement</b> at the
-              <a href="https://uq-ds-seminar.github.io/si-xiaohang/" target="_blank" rel="noopener">UQ-DS-Seminar</a>,
-              hosted by <a href="https://ruihongqiu.github.io/" target="_blank" rel="noopener">Ruihong Qiu</a>.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--dllm);--ci:var(--dllm-ink)">
-            <time class="news-date" datetime="2026-09">Sep</time><span class="news-kind">Paper</span>
-            <p class="news-text"><b>GDSD</b> accepted at <b>NeurIPS 2026</b>.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--gold);--ci:var(--gold-ink)">
-            <time class="news-date" datetime="2026-06">Jun</time><span class="news-kind">Career</span>
-            <p class="news-text">Joined <b>Google DeepMind</b> (London) as a Student Researcher, working on multi-agent systems.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--llm);--ci:var(--llm-ink)">
-            <time class="news-date" datetime="2026-05">May</time><span class="news-kind">Paper</span>
-            <p class="news-text"><b>RSPO</b> accepted at <b>ICML 2026</b>; <b>GDSD</b> preprint released on arXiv.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--dllm);--ci:var(--dllm-ink)">
-            <time class="news-date" datetime="2026-01">Jan</time><span class="news-kind">Paper</span>
-            <p class="news-text"><b>wd1</b> and <b>Robust Multi-Objective Controlled Decoding</b> accepted at <b>ICLR 2026</b>.</p>
-          </li>
-        </ol>
-      </div>
-      <div class="news-year">
-        <h3 class="news-year__label reveal">2025</h3>
-        <ol class="news-list">
-          <li class="news-item reveal" style="--c:var(--dllm);--ci:var(--dllm-ink)">
-            <time class="news-date" datetime="2025-12">Dec</time><span class="news-kind">Talk</span>
-            <p class="news-text">Invited talk on <b>Diffusion Language Models</b> at Tencent LightSpeed Studio.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--dllm);--ci:var(--dllm-ink)">
-            <time class="news-date" datetime="2025-10">Oct</time><span class="news-kind">Talk</span>
-            <p class="news-text">Invited talk on <b>Diffusion Language Models</b> and its Post-training at
-              <a href="https://macaron.im/mindlab" target="_blank" rel="noopener">Mind Lab</a>, Macaron AI.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--robot);--ci:var(--robot-ink)">
-            <time class="news-date" datetime="2025-10">Oct</time><span class="news-kind">Paper</span>
-            <p class="news-text"><b>Robust Adversarial RL in Stochastic Games</b> accepted at the NeurIPS 2025 Reliable ML Workshop.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--dllm);--ci:var(--dllm-ink)">
-            <time class="news-date" datetime="2025-06">Jun</time><span class="news-kind">Preprint</span>
-            <p class="news-text"><b>wd1</b> report released on arXiv.</p>
-          </li>
-          <li class="news-item reveal" style="--c:var(--robot);--ci:var(--robot-ink)">
-            <time class="news-date" datetime="2025-03">Mar</time><span class="news-kind">Talk</span>
-            <p class="news-text">Invited talk on <b>ARDT</b> at the Google DeepMind Game Theory Group (London).</p>
-          </li>
-        </ol>
-      </div>
-      <div class="news-year">
-        <h3 class="news-year__label reveal">2024</h3>
-        <ol class="news-list">
-          <li class="news-item reveal" style="--c:var(--robot);--ci:var(--robot-ink)">
-            <time class="news-date" datetime="2024-09">Sep</time><span class="news-kind">Paper</span>
-            <p class="news-text"><b>ARDT</b> accepted at <b>NeurIPS 2024</b>.</p>
-          </li>
-        </ol>
+        <article class="dcell">
+          <div class="dcell-mech">Self-Play</div>
+          <h3>Games &amp; Multi-Agent RL</h3>
+          <p class="dcell-desc">Iteratively growing a compact population of strategies with best responses while minimizing regret in the restricted game.</p>
+          <p class="dcell-meta">
+            <strong>Counterpart</strong> Best-response oracle over current meta-strategy<br />
+            <strong>Guarantee</strong> Polynomial sample complexity to global Nash equilibrium
+          </p>
+          <div class="dcell-papers">
+            <a class="cite-link" href="#paper-adado" data-paper-jump="paper-adado">AdaDO · JMLR</a>
+            <a class="cite-link" href="#paper-rmdo" data-paper-jump="paper-rmdo">RMDO · ICML 23</a>
+          </div>
+        </article>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<!-- ============================ PUBLICATIONS ============================ -->
-<section id="publications" class="pubs">
-  <div class="wrap">
-    <h2 class="section-title reveal" style="--c:var(--dllm)"><span class="mark"></span>Selected Publications</h2>
-    <p class="note reveal">Selected recent work. Full author lists on each paper page.</p>
-    <div class="pub-list">
-      <article class="pub reveal" style="--c:var(--dllm)">
-        <span class="pub__venue">NeurIPS 2026</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2605.29398" target="_blank" rel="noopener">GDSD: Reinforcement Learning as Guided Denoiser Self-Distillation for Diffusion Language Models</a></h3>
-        <p class="pub__authors"><b>Xiaohang Tang</b>, Keyue Jiang, Che Liu, Qifang Zhao, Xiaoxiao Xu, Sangwoong Yoon, Ilija Bogunovic</p>
-        <p class="pub__place">Neural Information Processing Systems (NeurIPS) 2026 · Diffusion LLM</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2605.29398" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2605.29398" target="_blank" rel="noopener">PDF</a>
+  <!-- ==================== PANEL 3: NEWS ==================== -->
+  <section id="panel-news" class="tab-panel" role="tabpanel">
+    <div class="ledger-sheet">
+      <div class="news-row">
+        <span class="news-date">Oct 2026</span>
+        <span class="news-kind">Talk</span>
+        <div class="news-body">
+          Invited talk on <b>No-Regret Self-Improvement</b> at the
+          <a class="ilink" href="https://uq-ds-seminar.github.io/si-xiaohang/" target="_blank" rel="noopener">UQ-DS-Seminar</a>, hosted by
+          <a class="ilink" href="https://ruihongqiu.github.io/" target="_blank" rel="noopener">Ruihong Qiu</a>.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Sep 2026</span>
+        <span class="news-kind is-paper">Paper</span>
+        <div class="news-body">
+          <a class="cite-link" href="#paper-gdsd" data-paper-jump="paper-gdsd">GDSD</a> accepted at <b>NeurIPS 2026</b>.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Jun 2026</span>
+        <span class="news-kind">Career</span>
+        <div class="news-body">
+          Joined <img class="news-logo" src="assets/logos/gdm.svg" alt="" /><b>Google DeepMind</b> as a Student Researcher, working on multi-agent systems.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">May 2026</span>
+        <span class="news-kind is-paper">Paper</span>
+        <div class="news-body">
+          <a class="cite-link" href="#paper-rspo" data-paper-jump="paper-rspo">RSPO</a> accepted at <b>ICML 2026</b>; <a class="cite-link" href="#paper-gdsd" data-paper-jump="paper-gdsd">GDSD</a> preprint released on arXiv.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Jan 2026</span>
+        <span class="news-kind is-paper">Paper</span>
+        <div class="news-body">
+          <a class="cite-link" href="#paper-wd1" data-paper-jump="paper-wd1">wd1</a> and <a class="cite-link" href="#paper-rmod" data-paper-jump="paper-rmod">RMOD</a> accepted at <b>ICLR 2026</b>.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Dec 2025</span>
+        <span class="news-kind">Talk</span>
+        <div class="news-body">
+          Invited talk on <b>Diffusion Language Models</b> at <img class="news-logo" src="assets/logos/tencent.png" alt="" /><b>Tencent LightSpeed Studio</b>.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Oct 2025</span>
+        <span class="news-kind">Talk</span>
+        <div class="news-body">
+          Invited talk on <b>Diffusion Language Models &amp; Post-Training</b> at <a class="ilink" href="https://macaron.im/mindlab" target="_blank" rel="noopener">Mind Lab</a>, Macaron AI.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Oct 2025</span>
+        <span class="news-kind is-paper">Paper</span>
+        <div class="news-body">
+          <a class="cite-link" href="#paper-cart" data-paper-jump="paper-cart">CART</a> accepted at the <b>NeurIPS 2025 Reliable ML Workshop</b>.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Jun 2025</span>
+        <span class="news-kind">Preprint</span>
+        <div class="news-body">
+          <a class="cite-link" href="#paper-wd1" data-paper-jump="paper-wd1">wd1</a> technical report released on arXiv.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Mar 2025</span>
+        <span class="news-kind">Talk</span>
+        <div class="news-body">
+          Invited talk on <a class="cite-link" href="#paper-ardt" data-paper-jump="paper-ardt">ARDT</a> at the <img class="news-logo" src="assets/logos/gdm.svg" alt="" /><b>Google DeepMind Game Theory Group</b>.
+        </div>
+      </div>
+
+      <div class="news-row">
+        <span class="news-date">Sep 2024</span>
+        <span class="news-kind is-paper">Paper</span>
+        <div class="news-body">
+          <a class="cite-link" href="#paper-ardt" data-paper-jump="paper-ardt">ARDT</a> accepted at <b>NeurIPS 2024</b>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== PANEL 4: EXPERIENCE ==================== -->
+  <section id="panel-experience" class="tab-panel" role="tabpanel">
+    <div class="exp-sheet">
+      <article class="exp-row">
+        <div class="exp-logo"><img src="assets/logos/gdm.svg" alt="Google DeepMind" /></div>
+        <div class="exp-content">
+          <div class="exp-head">
+            <div class="exp-role">Student Researcher</div>
+            <div class="exp-meta">Jun 2026 – Present</div>
+          </div>
+          <div class="exp-org">Google DeepMind</div>
+          <p class="exp-desc">Researching multi-agent systems and self-improving learning dynamics.</p>
         </div>
       </article>
 
-      <article class="pub reveal" style="--c:var(--llm)">
-        <span class="pub__venue">ICML 2026</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2503.00030" target="_blank" rel="noopener">RSPO: Regularized Self-Play Alignment of Large Language Models</a></h3>
-        <p class="pub__authors"><b>Xiaohang Tang</b>, Sangwoong Yoon, Seongho Son, Huizhuo Yuan, Quanquan Gu, Ilija Bogunovic</p>
-        <p class="pub__place">International Conference on Machine Learning (ICML) 2026 · Alignment</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2503.00030" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2503.00030" target="_blank" rel="noopener">PDF</a>
+      <article class="exp-row">
+        <div class="exp-logo"><img src="assets/logos/tencent.png" alt="Tencent LightSpeed Studio" /></div>
+        <div class="exp-content">
+          <div class="exp-head">
+            <div class="exp-role">Research Scientist Intern</div>
+            <div class="exp-meta">Dec 2025 – May 2026</div>
+          </div>
+          <div class="exp-org">Tencent LightSpeed Studio</div>
+          <p class="exp-desc">Worked on the stability and off-policy optimization of reinforcement learning post-training for large language models and diffusion language models.</p>
         </div>
       </article>
 
-      <article class="pub reveal" style="--c:var(--dllm)">
-        <span class="pub__venue">ICLR 2026</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2507.08838" target="_blank" rel="noopener">wd1: Weighted Policy Optimization for Reasoning in Diffusion Language Models</a></h3>
-        <p class="pub__authors"><b>Xiaohang Tang</b>, Rares Dolga, Sangwoong Yoon, Ilija Bogunovic</p>
-        <p class="pub__place">International Conference on Learning Representations (ICLR) 2026 · Diffusion LLM</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2507.08838" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2507.08838" target="_blank" rel="noopener">PDF</a>
-        </div>
-      </article>
-
-      <article class="pub reveal" style="--c:var(--llm)">
-        <span class="pub__venue">ICLR 2026</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2503.08796" target="_blank" rel="noopener">Robust Multi-Objective Controlled Decoding of Large Language Models</a></h3>
-        <p class="pub__authors">Seongho Son, William Bankes, Sangwoong Yoon, Shyam Sundhar Ramesh, <b>Xiaohang Tang</b>, Ilija Bogunovic</p>
-        <p class="pub__place">International Conference on Learning Representations (ICLR) 2026 · Alignment</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2503.08796" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2503.08796" target="_blank" rel="noopener">PDF</a>
-        </div>
-      </article>
-
-      <article class="pub reveal" style="--c:var(--robot)">
-        <span class="pub__venue">NeurIPS 2024</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2407.18414" target="_blank" rel="noopener">Adversarially Robust Decision Transformer</a></h3>
-        <p class="pub__authors"><b>Xiaohang Tang</b>, Afonso Marques, Parameswaran Kamalaruban, Ilija Bogunovic</p>
-        <p class="pub__place">NeurIPS 2024 · Offline RL · invited talk, DeepMind Game Theory Group</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2407.18414" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2407.18414" target="_blank" rel="noopener">PDF</a>
-        </div>
-      </article>
-
-      <article class="pub reveal" style="--c:var(--robot)">
-        <span class="pub__venue">NeurIPS 2025</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2510.11877" target="_blank" rel="noopener">Robust Adversarial Reinforcement Learning in Stochastic Games via Sequence Modeling</a></h3>
-        <p class="pub__authors"><b>Xiaohang Tang</b>, Zhuowen Cheng, Satyabrat Kumar</p>
-        <p class="pub__place">NeurIPS 2025 Reliable ML Workshop</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2510.11877" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2510.11877" target="_blank" rel="noopener">PDF</a>
-        </div>
-      </article>
-
-      <article class="pub reveal" style="--c:var(--games)">
-        <span class="pub__venue">ICML 2023</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2304.10498" target="_blank" rel="noopener">Regret-Minimizing Double Oracle for Extensive-Form Games</a></h3>
-        <p class="pub__authors"><b>Xiaohang Tang</b>, Le Cong Dinh, Stephen Marcus McAleer, Yaodong Yang</p>
-        <p class="pub__place">International Conference on Machine Learning (ICML) 2023 · Game theory</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2304.10498" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2304.10498" target="_blank" rel="noopener">PDF</a>
-        </div>
-      </article>
-
-      <article class="pub reveal" style="--c:var(--games)">
-        <span class="pub__venue">JMLR</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2411.00954" target="_blank" rel="noopener">Sample-Efficient Regret-Minimizing Double Oracle for Extensive-Form Games</a></h3>
-        <p class="pub__authors"><b>Xiaohang Tang</b>, Chiyuan Wang, Chengdong Ma, Ilija Bogunovic, Stephen McAleer, Yaodong Yang</p>
-        <p class="pub__place">Journal of Machine Learning Research (JMLR)</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2411.00954" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2411.00954" target="_blank" rel="noopener">PDF</a>
-        </div>
-      </article>
-
-      <article class="pub reveal" style="--c:var(--games)">
-        <span class="pub__venue">IJCAI 2021</span>
-        <h3 class="pub__title"><a href="https://arxiv.org/abs/2106.03442" target="_blank" rel="noopener">Average-Reward Reinforcement Learning with Trust Region Methods</a></h3>
-        <p class="pub__authors">Xiaoteng Ma, <b>Xiaohang Tang</b>, Li Xia, Jun Yang, Qianchuan Zhao</p>
-        <p class="pub__place">IJCAI 2021 · RL theory</p>
-        <div class="pub__links">
-          <a class="pbtn" href="https://arxiv.org/abs/2106.03442" target="_blank" rel="noopener">arXiv</a>
-          <a class="pbtn" href="https://arxiv.org/pdf/2106.03442" target="_blank" rel="noopener">PDF</a>
+      <article class="exp-row">
+        <div class="exp-logo"><img src="assets/logos/ucl.svg" alt="University College London" /></div>
+        <div class="exp-content">
+          <div class="exp-head">
+            <div class="exp-role">Ph.D. Candidate in Artificial Intelligence</div>
+            <div class="exp-meta">Advised by Ilija Bogunovic</div>
+          </div>
+          <div class="exp-org">UCL AI Centre, University College London</div>
+          <p class="exp-desc">Research on principled AI self-improvement across extensive-form games, robust offline reinforcement learning, LLM alignment, and diffusion language models. Previously completed an MSc in Data Science at UCL and a BSc in Mathematics at Sun Yat-sen University (SYSU).</p>
         </div>
       </article>
     </div>
-  </div>
-</section>
+  </section>
 
-<footer class="foot">
-  <div class="wrap foot__inner">
-    <a href="mailto:xiaohangtang6@gmail.com">xiaohangtang6@gmail.com</a>
-    <span class="foot__fine">Xiaohang Tang</span>
+  <footer class="foot">
+    <span>© Xiaohang Tang</span>
+    <div>
+      <a href="https://scholar.google.co.uk/citations?user=VVaL9mwAAAAJ&hl=en&oi=ao" target="_blank" rel="noopener">Google Scholar</a>
+      <span> · </span>
+      <a href="mailto:xiaohangtang6@gmail.com">xiaohangtang6@gmail.com</a>
+    </div>
+  </footer>
+
+</div>
+
+<!-- ==================== FIGURE / PREVIEW LIGHTBOX ==================== -->
+<div class="lightbox-overlay" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+  <div class="lightbox-box">
+    <div class="lightbox-top">
+      <h3 class="lightbox-title" id="lb-title"></h3>
+      <div class="lightbox-switch" role="group" aria-label="Preview mode">
+        <button class="lb-mode-btn is-active" type="button" data-lb-mode="gif">Animated Preview</button>
+        <button class="lb-mode-btn" type="button" data-lb-mode="fig">Paper Figure</button>
+      </div>
+    </div>
+    <div class="lightbox-img-wrap">
+      <img class="lightbox-img" id="lb-img" alt="" />
+    </div>
+    <div class="lightbox-footer">
+      <p class="lightbox-sub" id="lb-sub">Animated mechanism &amp; benchmark summary</p>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <a class="paper-action" id="lb-link" href="#" target="_blank" rel="noopener">Open arXiv ↗</a>
+        <button class="lightbox-close" id="lb-close" type="button">Close (Esc)</button>
+      </div>
+    </div>
   </div>
-</footer>
+</div>
+
+<!-- ==================== QUICK SEARCH COMMAND PALETTE (⌘K) ==================== -->
+<div class="cmdk-overlay" id="cmdk-modal" role="dialog" aria-modal="true" aria-label="Quick search">
+  <div class="cmdk-dialog">
+    <div class="cmdk-header">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="cmdk-input" id="cmdk-input" type="text" placeholder="Search papers, venues, or sections..." autocomplete="off" />
+      <button class="lightbox-close" id="cmdk-esc" type="button">Esc</button>
+    </div>
+    <div class="cmdk-list" id="cmdk-list"></div>
+  </div>
+</div>
 
 <script>
-(function(){
-  var els = document.querySelectorAll('.reveal');
-  if(!('IntersectionObserver' in window)){ els.forEach(function(e){e.classList.add('in');}); return; }
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add('in'); io.unobserve(en.target);} });
-  }, { threshold:.12, rootMargin:'0px 0px -8% 0px' });
-  els.forEach(function(e){ io.observe(e); });
-})();
+(function () {
+  /* ---- 1. Light / Dark Theme ---- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('theme-toggle');
+  var themeIcon = document.getElementById('theme-icon');
+  var themeLabel = document.getElementById('theme-label');
 
-(function(){
-  var links = document.querySelectorAll('.hub-svg a[data-domain]');
-  var groups = document.querySelectorAll('.hub-svg .branchg');
-  links.forEach(function(a){
-    var mine = document.getElementById('bg-' + a.dataset.domain);
-    a.addEventListener('mouseenter', function(){
-      groups.forEach(function(g){ g.classList.toggle('dim', g !== mine); });
-      if(mine){ mine.classList.add('hot'); }
+  function applyTheme(t) {
+    root.setAttribute('data-theme', t);
+    themeIcon.textContent = t === 'dark' ? '☾' : '☀';
+    themeLabel.textContent = t === 'dark' ? 'Dark' : 'Light';
+    try { localStorage.setItem('xh-theme', t); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('xh-theme'); } catch (e) {}
+  if (saved === 'dark' || saved === 'light') { applyTheme(saved); }
+
+  themeBtn.addEventListener('click', function () {
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---- 2. Segmented Tabs with Sliding Pill ---- */
+  var tabBar = document.getElementById('tabs');
+  var slider = document.getElementById('tabs-slider');
+  var tabBtns = Array.from(tabBar.querySelectorAll('.tab-btn'));
+  var panels = {
+    publications: document.getElementById('panel-publications'),
+    research:     document.getElementById('panel-research'),
+    news:         document.getElementById('panel-news'),
+    experience:   document.getElementById('panel-experience')
+  };
+
+  function moveSlider(activeBtn) {
+    if (!activeBtn) return;
+    slider.style.width = activeBtn.offsetWidth + 'px';
+    slider.style.height = activeBtn.offsetHeight + 'px';
+    slider.style.transform = 'translate3d(' + activeBtn.offsetLeft + 'px, ' + activeBtn.offsetTop + 'px, 0)';
+  }
+
+  function activateTab(name, updateHash) {
+    if (name === 'highlights') name = 'news';
+    var btn = tabBtns.find(function (b) { return b.dataset.tab === name; }) || tabBtns[0];
+    var key = btn.dataset.tab;
+    tabBtns.forEach(function (b) {
+      var on = b === btn;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
     });
-    a.addEventListener('mouseleave', function(){
-      groups.forEach(function(g){ g.classList.remove('dim','hot'); });
+    Object.keys(panels).forEach(function (k) {
+      panels[k].classList.toggle('is-active', k === key);
     });
-    a.addEventListener('click', function(ev){
-      var target = document.querySelector(a.getAttribute('href'));
-      if(!target){ return; }
+    moveSlider(btn);
+    if (updateHash) {
+      history.replaceState(null, '', '#' + key);
+    }
+  }
+
+  tabBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { activateTab(btn.dataset.tab, true); });
+  });
+  window.addEventListener('resize', function () {
+    moveSlider(tabBar.querySelector('.tab-btn.is-active'));
+  });
+  requestAnimationFrame(function () {
+    var h = (location.hash || '').replace('#', '');
+    if (h === 'highlights') h = 'news';
+    if (panels[h]) { activateTab(h, false); }
+    else { moveSlider(tabBar.querySelector('.tab-btn.is-active')); }
+  });
+
+  /* ---- 3. Publication Pillar Filter ---- */
+  var filterBtns = Array.from(document.querySelectorAll('.pub-sub-btn'));
+  var pubGroups = Array.from(document.querySelectorAll('.pub-group'));
+
+  function setPubFilter(domain) {
+    filterBtns.forEach(function (b) {
+      b.classList.toggle('is-checked', b.dataset.pubFilter === domain);
+    });
+    pubGroups.forEach(function (g) {
+      g.classList.toggle('is-hidden', domain !== 'all' && g.dataset.domain !== domain);
+    });
+  }
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { setPubFilter(btn.dataset.pubFilter); });
+  });
+
+  /* ---- 4. Jump Helpers ---- */
+  function jumpToPaper(id) {
+    activateTab('publications', false);
+    setPubFilter('all');
+    var card = document.getElementById(id);
+    if (!card) return;
+    requestAnimationFrame(function () {
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.classList.remove('pulse-focus');
+      void card.offsetWidth;
+      card.classList.add('pulse-focus');
+    });
+  }
+
+  document.querySelectorAll('[data-paper-jump]').forEach(function (el) {
+    el.addEventListener('click', function (ev) {
       ev.preventDefault();
-      target.scrollIntoView({behavior:'smooth', block:'start'});
-      target.classList.add('flash');
-      setTimeout(function(){ target.classList.remove('flash'); }, 1800);
+      jumpToPaper(el.dataset.paperJump);
     });
   });
 
-  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches){
-    document.querySelectorAll('.hub-svg animateMotion, .hub-svg animate').forEach(function(n){ n.remove(); });
+  document.querySelectorAll('[data-jump-filter]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      activateTab('publications', false);
+      setPubFilter(el.dataset.jumpFilter);
+      document.getElementById('tabs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  /* Research SVG hover highlight */
+  var archSvg = document.getElementById('arch-svg');
+  if (archSvg) {
+    archSvg.querySelectorAll('.svg-node').forEach(function (node) {
+      var key = node.dataset.b;
+      node.addEventListener('mouseenter', function () {
+        archSvg.classList.add('has-hover');
+        archSvg.querySelectorAll('.svg-branch').forEach(function (br) {
+          br.classList.toggle('is-hot', br.dataset.b === key);
+        });
+      });
+      node.addEventListener('mouseleave', function () {
+        archSvg.classList.remove('has-hover');
+        archSvg.querySelectorAll('.svg-branch').forEach(function (br) { br.classList.remove('is-hot'); });
+      });
+    });
   }
+
+  /* ---- 5. Lightbox (Animated GIF <-> Original Paper Figure) ---- */
+  var lb = document.getElementById('lightbox');
+  var lbImg = document.getElementById('lb-img');
+  var lbTitle = document.getElementById('lb-title');
+  var lbSub = document.getElementById('lb-sub');
+  var lbLink = document.getElementById('lb-link');
+  var lbBtns = Array.from(lb.querySelectorAll('.lb-mode-btn'));
+  var curTeaser = null;
+
+  function setLbMode(mode) {
+    if (!curTeaser) return;
+    lbBtns.forEach(function (b) { b.classList.toggle('is-active', b.dataset.lbMode === mode); });
+    lbImg.src = mode === 'fig' ? curTeaser.dataset.fig : curTeaser.dataset.gif;
+    lbSub.textContent = mode === 'fig'
+      ? 'Original figure from the paper'
+      : 'Animated mechanism & benchmark summary';
+  }
+
+  function openLightbox(teaser, initialMode) {
+    curTeaser = teaser;
+    lbTitle.textContent = teaser.dataset.title || '';
+    lbLink.href = teaser.dataset.href || '#';
+    setLbMode(initialMode || 'gif');
+    lb.classList.add('is-open');
+  }
+
+  document.querySelectorAll('.paper-teaser-wrap').forEach(function (btn) {
+    btn.addEventListener('click', function () { openLightbox(btn, 'gif'); });
+  });
+  document.querySelectorAll('.js-open-fig').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var card = btn.closest('.paper-card');
+      var teaser = card && card.querySelector('.paper-teaser-wrap');
+      if (teaser) openLightbox(teaser, 'fig');
+    });
+  });
+  lbBtns.forEach(function (b) {
+    b.addEventListener('click', function () { setLbMode(b.dataset.lbMode); });
+  });
+  document.getElementById('lb-close').addEventListener('click', function () { lb.classList.remove('is-open'); });
+  lb.addEventListener('click', function (ev) { if (ev.target === lb) lb.classList.remove('is-open'); });
+
+  /* ---- 6. Command Palette (⌘K / Ctrl+K) ---- */
+  var cmdk = document.getElementById('cmdk-modal');
+  var cmdkInput = document.getElementById('cmdk-input');
+  var cmdkList = document.getElementById('cmdk-list');
+  var items = [
+    { label: 'GDSD: Guided Denoiser Self-Distillation for dLLMs', meta: 'NeurIPS 2026', run: function () { jumpToPaper('paper-gdsd'); } },
+    { label: 'wd1: Weighted Policy Optimization for Reasoning in dLLMs', meta: 'ICLR 2026', run: function () { jumpToPaper('paper-wd1'); } },
+    { label: 'RSPO: Regularized Self-Play Alignment of LLMs', meta: 'ICML 2026', run: function () { jumpToPaper('paper-rspo'); } },
+    { label: 'RMOD: Robust Multi-Objective Controlled Decoding', meta: 'ICLR 2026', run: function () { jumpToPaper('paper-rmod'); } },
+    { label: 'CART: Robust Adversarial RL in Stochastic Games', meta: 'NeurIPS 2025', run: function () { jumpToPaper('paper-cart'); } },
+    { label: 'ARDT: Adversarially Robust Decision Transformer', meta: 'NeurIPS 2024', run: function () { jumpToPaper('paper-ardt'); } },
+    { label: 'AdaDO: Sample-Efficient Regret-Minimizing Double Oracle', meta: 'JMLR', run: function () { jumpToPaper('paper-adado'); } },
+    { label: 'RMDO: Regret-Minimizing Double Oracle for EFGs', meta: 'ICML 2023', run: function () { jumpToPaper('paper-rmdo'); } },
+    { label: 'Average-Reward RL with Trust Region Methods', meta: 'IJCAI 2021', run: function () { jumpToPaper('paper-atr'); } },
+    { label: 'View Research Map & Architecture', meta: 'Section', run: function () { activateTab('research', true); } },
+    { label: 'View News', meta: 'Section', run: function () { activateTab('news', true); } },
+    { label: 'View Experience', meta: 'Section', run: function () { activateTab('experience', true); } },
+    { label: 'Toggle Light / Dark Theme', meta: 'Action', run: function () { themeBtn.click(); } }
+  ];
+
+  function renderCmdk(q) {
+    var needle = (q || '').trim().toLowerCase();
+    var hits = items.filter(function (it) {
+      return !needle || it.label.toLowerCase().indexOf(needle) !== -1 || it.meta.toLowerCase().indexOf(needle) !== -1;
+    });
+    cmdkList.innerHTML = '';
+    hits.forEach(function (it, idx) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cmdk-item' + (idx === 0 ? ' is-selected' : '');
+      b.innerHTML = '<span>' + it.label + '</span><span class="cmdk-item-meta">' + it.meta + '</span>';
+      b.addEventListener('click', function () {
+        cmdk.classList.remove('is-open');
+        it.run();
+      });
+      cmdkList.appendChild(b);
+    });
+  }
+
+  function openCmdk() {
+    cmdk.classList.add('is-open');
+    cmdkInput.value = '';
+    renderCmdk('');
+    setTimeout(function () { cmdkInput.focus(); }, 20);
+  }
+
+  document.getElementById('cmdk-trigger').addEventListener('click', openCmdk);
+  document.getElementById('cmdk-esc').addEventListener('click', function () { cmdk.classList.remove('is-open'); });
+  cmdk.addEventListener('click', function (ev) { if (ev.target === cmdk) cmdk.classList.remove('is-open'); });
+  cmdkInput.addEventListener('input', function () { renderCmdk(cmdkInput.value); });
+
+  document.addEventListener('keydown', function (ev) {
+    if ((ev.metaKey || ev.ctrlKey) && ev.key.toLowerCase() === 'k') {
+      ev.preventDefault();
+      if (cmdk.classList.contains('is-open')) cmdk.classList.remove('is-open');
+      else openCmdk();
+    } else if (ev.key === 'Escape') {
+      lb.classList.remove('is-open');
+      cmdk.classList.remove('is-open');
+    } else if (ev.key === 'Enter' && cmdk.classList.contains('is-open')) {
+      var first = cmdkList.querySelector('.cmdk-item');
+      if (first) first.click();
+    }
+  });
 })();
 </script>
 </body>
