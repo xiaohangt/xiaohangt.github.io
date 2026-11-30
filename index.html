@@ -276,21 +276,33 @@ a:focus-visible, button:focus-visible {
 }
 
 .intro-text .safety-note {
-  margin: 0.85rem 0 0;
-  padding-left: 0.85rem;
-  border-left: 2px solid color-mix(in srgb, var(--accent) 65%, transparent);
-  font-size: 0.88rem;
-  line-height: 1.58;
-  color: var(--ink-muted);
+  margin: 0.95rem 0 0;
+  padding: 0.68rem 0.95rem;
+  border-left: 2.5px solid var(--accent);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  font-size: 0.895rem;
+  line-height: 1.6;
+  color: var(--ink-body);
 }
 .safety-note-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-family: var(--mono);
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink);
-  margin-right: 0.35rem;
+  color: var(--accent);
+  margin-right: 0.45rem;
+  vertical-align: baseline;
+}
+.safety-note-label svg {
+  width: 13px;
+  height: 13px;
+  vertical-align: -2px;
+  flex-shrink: 0;
 }
 
 /* ==================== SEGMENTED TAB BAR ==================== */
@@ -1050,7 +1062,7 @@ a:focus-visible, button:focus-visible {
       </p>
 
       <p class="safety-note">
-        <span class="safety-note-label">Note ·</span>Because unrestrained self-improvement risks objective drift and misaligned dynamics, I ground these loops in regularization, worst-case robustness, and game-theoretic equilibrium guarantees so capable systems remain provably stable and aligned with human intent.
+        <span class="safety-note-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>Safety &amp; Alignment ·</span>Because unrestrained self-improvement risks objective drift and misaligned dynamics, I ground these loops in regularization, worst-case robustness, and game-theoretic equilibrium guarantees so capable systems remain provably stable and aligned with human intent.
       </p>
 
       <div class="social-links">
